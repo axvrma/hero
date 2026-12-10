@@ -880,12 +880,14 @@ a:hover > .icon[data-icon="arrow"], a:hover > .icon[data-icon="forward"] { trans
 .hackathon-name > .icon { color: var(--accent); width: 24px; height: 24px; }
 .home-hackathons > .work-index-link { margin-top: 28px; }
 
-/* Slow contour waves: a fixed, decorative layer behind the reading surface. */
+/* Soft gradient ribbons: a fixed, decorative layer behind the reading surface. */
 body { isolation: isolate; }
 .ambient-background { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; background: radial-gradient(ellipse at 90% 70%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 65%); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
-.ambient-wave { position: absolute; top: -12%; left: -20%; width: 140%; height: 125%; fill: none; stroke-width: 1; opacity: .2; will-change: transform; }
-.ambient-wave-primary { stroke: var(--wave-primary); transform: translate3d(-2%, 2%, 0) rotate(-5deg); animation: ambient-wave-flow 24s ease-in-out infinite alternate; }
-.ambient-wave-secondary { stroke: var(--wave-secondary); transform: translate3d(2%, -3%, 0) rotate(175deg); animation: ambient-wave-return 32s ease-in-out infinite alternate; }
+.ambient-wave { position: absolute; top: -12%; left: -20%; width: 140%; height: 125%; fill: url("#ambient-wave-gradient"); filter: blur(18px); opacity: .4; will-change: transform; }
+.wave-stop-mint { stop-color: var(--wave-primary); }
+.wave-stop-blue { stop-color: var(--wave-secondary); }
+.ambient-wave-primary { transform: translate3d(-2%, 2%, 0) rotate(-5deg); animation: ambient-wave-flow 24s ease-in-out infinite alternate; }
+.ambient-wave-secondary { transform: translate3d(2%, -3%, 0) rotate(175deg); animation: ambient-wave-return 32s ease-in-out infinite alternate; }
 @keyframes ambient-wave-flow { to { transform: translate3d(3%, -2%, 0) rotate(-1deg); } }
 @keyframes ambient-wave-return { to { transform: translate3d(-3%, 3%, 0) rotate(181deg); } }
 @media (prefers-reduced-motion: reduce) {

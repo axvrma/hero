@@ -14,29 +14,20 @@
   <body>
     <div class="ambient-background" aria-hidden="true">
       <svg class="ambient-wave ambient-wave-primary" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
-        <defs><path id="ambient-wave-curve" d="M-200 660C160 980 350 160 760 370S1390 870 1800 200" /></defs>
-        <use href="#ambient-wave-curve" y="-100" />
-        <use href="#ambient-wave-curve" y="-74" />
-        <use href="#ambient-wave-curve" y="-48" />
-        <use href="#ambient-wave-curve" y="-22" />
-        <use href="#ambient-wave-curve" y="4" />
-        <use href="#ambient-wave-curve" y="30" />
-        <use href="#ambient-wave-curve" y="56" />
-        <use href="#ambient-wave-curve" y="82" />
-        <use href="#ambient-wave-curve" y="108" />
-        <use href="#ambient-wave-curve" y="134" />
-        <use href="#ambient-wave-curve" y="160" />
-        <use href="#ambient-wave-curve" y="186" />
+        <defs>
+          <linearGradient id="ambient-wave-gradient" x1="0" y1="200" x2="1600" y2="800" gradientUnits="userSpaceOnUse">
+            <stop offset="0" class="wave-stop-mint" stop-opacity="0" />
+            <stop offset=".22" class="wave-stop-mint" />
+            <stop offset=".58" class="wave-stop-blue" />
+            <stop offset=".82" class="wave-stop-mint" />
+            <stop offset="1" class="wave-stop-blue" stop-opacity="0" />
+          </linearGradient>
+          <path id="ambient-wave-ribbon" d="M-200 660C160 980 350 160 760 370S1390 870 1800 200L1800 440C1390 1110 1170 820 760 610S160 1220-200 900Z" />
+        </defs>
+        <use href="#ambient-wave-ribbon" />
       </svg>
       <svg class="ambient-wave ambient-wave-secondary" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
-        <use href="#ambient-wave-curve" y="-100" />
-        <use href="#ambient-wave-curve" y="-64" />
-        <use href="#ambient-wave-curve" y="-28" />
-        <use href="#ambient-wave-curve" y="8" />
-        <use href="#ambient-wave-curve" y="44" />
-        <use href="#ambient-wave-curve" y="80" />
-        <use href="#ambient-wave-curve" y="116" />
-        <use href="#ambient-wave-curve" y="152" />
+        <use href="#ambient-wave-ribbon" />
       </svg>
     </div>
     <!-- HEADER -->
