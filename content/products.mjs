@@ -196,7 +196,7 @@ export const products = [
       },
     ],
     limitations:
-      "The website is separate from the desktop runtime. The supplied public domain had a TLS hostname mismatch during this audit; desktop source remains available.",
+      "The website introduces the desktop application. Managing local processes requires the installed desktop runtime; the website does not execute commands on a visitor’s device.",
     evidence: ["https://github.com/axvrma/servio/blob/main/README.md"],
     legacy: ["servio"],
   },
@@ -256,7 +256,7 @@ export const products = [
     tagline: "Beautiful by default. Accessible by design.",
     description:
       "A typed React component library with themeable tokens, accessible interactions, and considered motion. Explore components in a documentation portal, playground, and Storybook.",
-    live: "https://axvrma-luminescent.netlify.app/",
+    live: "https://luminescent.axvrma.com",
     liveLabel: "Explore components",
     source: "https://github.com/axvrma/luminescent",
     stack: ["React", "TypeScript", "Next.js", "Storybook"],
@@ -307,6 +307,7 @@ export const products = [
     description:
       "A local-first desktop workspace for real Lighthouse audits. Organize websites, audit signed-in pages, and compare performance history while reports and screenshots stay on your device.",
     live: "https://github.com/axvrma/auditbench/releases/latest",
+    website: "https://auditbench.axvrma.com",
     liveLabel: "Download app",
     source: "https://github.com/axvrma/auditbench",
     stack: ["Electron", "React", "Lighthouse", "SQLite"],

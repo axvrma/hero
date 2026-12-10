@@ -3,13 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#081822" />
+    <meta name="theme-color" content="#0b161d" />
+    <script src="/theme.js"></script>
     <!-- META -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <div class="ambient-background" aria-hidden="true">
+      <div class="ambient-glow ambient-glow-primary"></div>
+      <div class="ambient-glow ambient-glow-secondary"></div>
+      <div class="ambient-grid"></div>
+      <div class="ambient-particles"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
     <!-- HEADER -->
     <main id="main" tabindex="-1"><!-- BODY --></main>
     <!-- FOOTER -->

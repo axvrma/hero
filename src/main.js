@@ -5,15 +5,6 @@ root.classList.add("js");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const menu = document.querySelector("#mobile-menu");
 const toggle = document.querySelector(".menu-toggle");
-const mobileFaqToggle = document.querySelector(".mobile-faq-toggle");
-const faqQuestions = document.querySelector("#faq-questions");
-
-function setMobileFaq(open) {
-  faqQuestions.classList.toggle("mobile-open", open);
-  mobileFaqToggle.setAttribute("aria-expanded", String(open));
-}
-mobileFaqToggle?.addEventListener("click", () => setMobileFaq(mobileFaqToggle.getAttribute("aria-expanded") === "false"));
-
 function setMenu(open) {
   menu.hidden = !open;
   toggle.setAttribute("aria-expanded", String(open));
@@ -25,8 +16,7 @@ menu.addEventListener("click", (event) => {
   const link = event.target.closest("a");
   if (!link) return;
   setMenu(false);
-  if (link.hash === "#faq" && mobileFaqToggle) setMobileFaq(true);
-  const target = document.querySelector(link.hash);
+  const target = link.hash ? document.getElementById(decodeURIComponent(link.hash.slice(1))) : null;
   if (target) {
     target.tabIndex = -1;
     target.focus({ preventScroll: true });
@@ -41,6 +31,42 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("click", (event) => {
   if (!menu.hidden && !event.target.closest(".mobile-nav")) setMenu(false);
 });
+
+const sectionRail = document.querySelector(".section-rail");
+if (sectionRail) {
+  const links = [...sectionRail.querySelectorAll("[data-section-link]")];
+  const sections = links.map((link) => document.getElementById(link.dataset.sectionLink));
+  let frame;
+  const update = () => {
+    frame = null;
+    let active = -1;
+    const firstSection = sections.find(Boolean);
+    const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    const margin = firstSection ? parseFloat(getComputedStyle(firstSection).scrollMarginTop) || 0 : 0;
+    const line = padding + margin + 8;
+    sections.forEach((section, index) => {
+      if (section && section.getBoundingClientRect().top <= line) active = index;
+    });
+    links.forEach((link, index) => {
+      if (index === active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  };
+  const schedule = () => { if (frame == null) frame = requestAnimationFrame(update); };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  window.addEventListener("hashchange", schedule);
+  sectionRail.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-section-link]");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(link.dataset.sectionLink);
+    if (target) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+  });
+  update();
+}
 
 const reveal = new IntersectionObserver((entries, observer) => {
   for (const { target, isIntersecting } of entries) {
@@ -77,12 +103,17 @@ function followFragment() {
     return;
   }
   const target = document.getElementById(id);
-  if (id === "faq" && mobileFaqToggle) setMobileFaq(true);
   if (!target) return;
+  const slide = target.closest(".case-card");
+  if (slide) {
+    requestAnimationFrame(() => slide.scrollIntoView({ behavior: "instant", block: "start", inline: "start" }));
+    return;
+  }
   const article = target.closest(".secondary-card, .archive-entry");
-  const disclosure = article?.querySelector(":scope > details.disclosure");
+  const disclosure = article?.querySelector("details.disclosure");
   if (disclosure) disclosure.open = true;
   if (article) requestAnimationFrame(() => article.scrollIntoView({ behavior: "instant" }));
+  else if (target.tagName === "SECTION") requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant", block: "start" }));
 }
 window.addEventListener("hashchange", followFragment);
 followFragment();
@@ -91,8 +122,6 @@ const carousel = document.querySelector("[data-carousel]");
 const controls = document.querySelectorAll("[data-carousel-step]");
 const motionButton = document.querySelector("[data-motion-toggle]");
 let motionPaused = false;
-let hoveringCarousel = false;
-
 function moveCarousel(direction) {
   const card = carousel.firstElementChild;
   const gap = parseFloat(getComputedStyle(carousel).gap);
@@ -102,21 +131,44 @@ function moveCarousel(direction) {
   carousel.scrollTo({ left: position, behavior: motion.matches || motionPaused ? "instant" : "smooth" });
 }
 controls.forEach((button) => button.addEventListener("click", () => moveCarousel(Number(button.dataset.carouselStep))));
-carousel?.addEventListener("pointerenter", () => { hoveringCarousel = true; });
-carousel?.addEventListener("pointerleave", () => { hoveringCarousel = false; });
-if (carousel) {
-  const visible = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    const tick = () => {
-      const bounds = carousel.getBoundingClientRect();
-      if (!motion.matches && !motionPaused && !hoveringCarousel && !carousel.parentElement.contains(document.activeElement) &&
-          document.visibilityState === "visible" && bounds.bottom > 0 && bounds.top < innerHeight) moveCarousel(1);
-    };
-    window.setInterval(tick, 5000);
-    visible.disconnect();
+// Native scrolling keeps every case available to touch, keyboard and no-script users.
+const workCarousel = document.querySelector("[data-work-carousel]");
+if (workCarousel) {
+  const cards = [...workCarousel.children];
+  const previous = document.querySelector('[data-work-step="-1"]');
+  const next = document.querySelector('[data-work-step="1"]');
+  const position = document.querySelector("[data-work-position]");
+  let active = 0;
+  let width = workCarousel.clientWidth;
+  const stepWidth = () => cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(workCarousel).gap);
+  const update = () => {
+    active = Math.max(0, Math.min(cards.length - 1, Math.round(workCarousel.scrollLeft / stepWidth())));
+    position.textContent = String(active + 1).padStart(2, "0");
+    previous.disabled = active === 0;
+    next.disabled = active === cards.length - 1;
+  };
+  const goTo = (index) => {
+    const target = Math.max(0, Math.min(cards.length - 1, index));
+    workCarousel.scrollTo({ left: target * stepWidth(), behavior: motion.matches || motionPaused ? "instant" : "smooth" });
+  };
+  previous.addEventListener("click", () => goTo(active - 1));
+  next.addEventListener("click", () => goTo(active + 1));
+  workCarousel.addEventListener("scroll", update, { passive: true });
+  workCarousel.addEventListener("keydown", (event) => {
+    if (event.target !== workCarousel) return;
+    const targets = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: cards.length - 1 };
+    if (!(event.key in targets)) return;
+    event.preventDefault();
+    goTo(targets[event.key]);
   });
-  visible.observe(carousel);
+  new ResizeObserver(() => {
+    if (width === workCarousel.clientWidth) return;
+    width = workCarousel.clientWidth;
+    workCarousel.scrollTo({ left: active * stepWidth(), behavior: "instant" });
+  }).observe(workCarousel);
+  update();
 }
+
 motionButton.addEventListener("click", () => {
   motionPaused = !motionPaused;
   root.classList.toggle("motion-paused", motionPaused);

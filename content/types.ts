@@ -26,6 +26,7 @@ export type Product = {
   tagline: string;
   live: string;
   liveLabel?: string;
+  website?: string;
   source: string;
   stack: string[];
   features: string[];

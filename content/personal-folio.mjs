@@ -4,8 +4,8 @@
  */
 export const introduction = {
   availability: "Open to meaningful opportunities",
-  headline: ["Welcome to my little", "corner of the internet."],
-  summary: "I’m Abhishek, a software engineer who enjoys turning complex problems into simple, meaningful digital experiences.",
+  headline: ["Engineering complex systems.", "Building useful products."],
+  summary: "I build enterprise systems, thoughtful interfaces and independent products — bringing clarity to complex workflows and exploring practical AI.",
   about: [
     "I’ve always been curious about how things work. That curiosity took me from designing digital experiences to building products and engineering enterprise systems.",
     "Today I’m a Senior Software Engineer at DP World, working on software for logistics operations. Outside work, I build independent products, experiment with self-hosted infrastructure, and explore practical AI.",
@@ -19,18 +19,25 @@ export const featured = [
     title: "Turning complex logistics operations into simpler workflows",
     summary: "I led frontend work on guided shipment workflows and helped the team automate key steps in invoice processing.",
     points: ["Automated invoice handoffs", "Built guided shipment workflows", "Connected micro-frontends"],
+    problem: "Manual handoffs made logistics workflows harder to coordinate.",
+    contribution: "Led invoice processing delivery and owned frontend work on guided shipment workflows.",
+    outcome: "The team automated extraction and downstream posting, reducing manual effort.",
     art: "invoice", related: ["dynamic-shipment-workflows", "micro-frontend-communication"],
   },
   {
     id: "bridging-design-and-engineering", organization: "Nurtr", category: "Startup engineering",
     title: "Helping a startup grow through product engineering",
     summary: "I helped Nurtr reach a global audience through its PWA, reusable Angular components and performance work.",
+    problem: "A growing product needed a shared language between design and engineering.",
+    contribution: "Connected design intent with engineering constraints; contributed to the PWA, reusable components and performance.",
+    outcome: "The team made more collaborative product decisions as Nurtr reached a global audience.",
     art: "nurtr",
   },
   {
-    id: "boxbay-ai", organization: "BoxBay AI", category: "Independent prototype",
+    id: "boxbay-ai", live: "https://boxbay-ai.axvrma.com", organization: "BoxBay AI", category: "Independent prototype",
     title: "Making container storage smarter with artificial intelligence",
     summary: "A prototype that explores how predictive placement could reduce container reshuffles in a simulated yard.",
+    problem: "Container placement today affects the work needed for retrieval tomorrow.",
     contribution: "I prototyped placement and restacking decisions based on anticipated retrieval order and seasonal demand.",
     outcome: "The simulation compares retrieval efficiency under different placement rules. The demonstration was framed around Jebel Ali port. Results describe a model yard and hypothetical moves.",
     art: "boxbay",
@@ -40,6 +47,9 @@ export const featured = [
     title: "Building meaningful products under pressure",
     summary: "First place at Microsoft GitTogether and Major League Hacking, and a Paytm finalist with a prototype built in eight hours.",
     points: ["Microsoft GitTogether · First place", "Paytm · Top 8 of about 450", "Major League Hacking · First place"],
+    problem: "Turn an unfamiliar problem into a working product under a tight deadline.",
+    contribution: "Built rapid prototypes across Microsoft GitTogether, Paytm and Major League Hacking events.",
+    outcome: "First place at Microsoft GitTogether and MLH; a finalist at Paytm.",
     art: "hackathons",
   },
 ];

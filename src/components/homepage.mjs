@@ -1,17 +1,20 @@
+import { hackathonEntry } from "./hackathons.mjs";
 import { escape as e } from "../../scripts/lib/content.mjs";
 import { articles, capabilities, faq, featured, introduction, skills } from "../../content/personal-folio.mjs";
-import { caseArt, serviceArt } from "./art.mjs";
+import { icon, projectIcons } from "./icons.mjs";
+import { playground } from "./playground.mjs";
+import { caseArt } from "./art.mjs";
 import { metricList } from "./impact.mjs";
 import { photography, photoImage, companyLogo } from "./photography.mjs";
-import { checkList, external, heading } from "./ui.mjs";
+import { detailLabel, external, heading } from "./ui.mjs";
 
 export function brandMarquee(content) {
   const items = content.experience.map(({ id, company }) => {
     const logo = companyLogo(content.assets, id);
     return `<li>${logo ? `${logo}<span class="sr-only">${e(company)}</span>` : `<strong>${e(company)}</strong>`}</li>`;
   }).join("");
-  return `<div class="employer-ticker" aria-label="Employers"><div class="employer-track">
-    <ul>${items}</ul><ul aria-hidden="true">${items}</ul><ul aria-hidden="true">${items}</ul>
+  return `<div class="employer-ticker" aria-label="Employers"><p class="employer-label">Experience across enterprise &amp; product teams</p><div class="employer-track">
+    <ul>${items}</ul>
   </div></div>`;
 }
 
@@ -20,24 +23,22 @@ export function caseMetrics(metrics, ...ids) {
 }
 
 function hero(content) {
-  const portrait = content.assets.get("casual-portrait") ?? content.assets.get("san-francisco-portrait");
+  const portrait = content.assets.get("profile-portrait");
+  const mobilePortrait = portrait?.variants?.find(({ width }) => width === 480);
   return `<section class="hero" id="home" data-compare="hero">
-    <div class="hero-decoration" aria-hidden="true">
-      <div class="rings"><i></i><i></i><i></i><i></i></div>
-      <div class="hero-stars">${"<i></i>".repeat(9)}</div>
-    </div>
     <div class="hero-inner">
-      <div class="hero-top">${portrait ? photoImage(portrait, { priority: true, sizes: "58px" }) : ""}
-        <p class="availability"><span aria-hidden="true"></span>${e(introduction.availability)}</p>
-      </div>
       <div class="hero-copy">
+        <p class="hero-identity">${e(content.profile.name)} <span>/ ${e(content.profile.role)} at DP World</span></p>
         <h1>${introduction.headline.map((line) => `<span>${e(line)}</span>`).join(" ")}</h1>
-        <p>${e(introduction.summary)}</p>
+        <p class="hero-summary">${e(introduction.summary)}</p>
+        <div class="hero-actions">
+          <a href="#work" class="button button-primary">View selected work ${icon("arrow")}</a>
+          ${external(content.profile.resume, "View résumé", "button button-outline")}
+        </div>
+        <p class="availability"><span aria-hidden="true"></span>${e(introduction.availability)}</p>
+        <div class="hero-signals" aria-label="Engineering interests"><span>${icon("code")}Interfaces</span><span>${icon("workflow")}Systems</span><span>${icon("sparkles")}Practical AI</span></div>
       </div>
-      <div class="hero-actions">
-        ${external(`mailto:${content.profile.email}`, "👋🏻 Let’s talk", "button button-primary")}
-        ${external(content.profile.resume, "View résumé ↗", "button button-outline")}
-      </div>
+      ${portrait ? `<figure class="hero-portrait"><picture>${mobilePortrait ? `<source media="(width < 810px)" srcset="${e(mobilePortrait.path)}">` : ""}${photoImage(portrait, { priority: true, sizes: "(max-width: 809px) 80vw, 360px" })}</picture><figcaption><span>${e(content.profile.name)}</span><span>${e(content.profile.location)}</span></figcaption></figure>` : ""}
     </div>
     ${brandMarquee(content)}
   </section>`;
@@ -45,34 +46,44 @@ function hero(content) {
 
 function featuredWork(content) {
   return `<section class="featured section" id="work" aria-labelledby="featured-title" data-compare="work">
-    ${heading("Curated work", "Featured Case Studies", "Selected work across logistics, product engineering and AI.", "featured-title")}
-    <div class="case-list" id="impact">${featured.map((item) => `<article class="case-card case-${item.art}" data-reveal data-compare="case">
-      <div class="case-copy"${item.id === "hackathons" ? ' id="hackathons"' : ""}>
-        <p class="case-label">${e(item.organization)} <span>•</span> ${e(item.category)}</p>
+    ${heading("01 / Selected work", "Complex problems. Considered solutions.", "Enterprise engineering, independent exploration and products built under pressure.", "featured-title")}
+    <div class="case-list" id="impact" data-work-carousel role="region" aria-roledescription="carousel" aria-label="Selected work" tabindex="0">${featured.map((item, index) => `<article class="case-card case-${item.art}" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${featured.length}: ${e(item.organization)}" data-compare="case">
+      <div class="case-copy">
+        <p class="case-label"><span class="case-index">0${index + 1}</span> ${icon(projectIcons[item.id] || "workflow")}${e(item.organization)} <span>•</span> ${e(item.category)}</p>
         <h3>${e(item.title)}</h3>
-        ${item.points ? checkList(item.points) : `<p>${e(item.summary)}</p>`}
+        <p class="case-problem">${icon("target", "detail-icon")}${e(item.problem)}</p>
+        <dl class="case-facts"><div><dt>${detailLabel("My contribution")}</dt><dd>${e(item.contribution)}</dd></div><div><dt>${detailLabel(item.id === "boxbay-ai" ? "Simulation scope" : "Outcome")}</dt><dd>${e(item.outcome)}</dd></div></dl>
         ${caseMetrics(content.metrics, item.id, ...(item.related ?? []))}
-        <a class="button button-primary case-link" href="/work#${item.id}" aria-label="View case study: ${e(item.organization)}">View Case Study <span aria-hidden="true">↗</span></a>
+        <a class="button button-primary case-link" href="/work#${item.id}" aria-label="Read case study: ${e(item.organization)}">Read case study ${icon("arrow")}</a>
       </div>
-      <div class="case-art" data-content-image>${caseArt(item.art, content)}</div>
+      <figure class="case-art" data-content-image><div class="case-visual">${caseArt(item.art, content)}</div><figcaption>${item.art === "invoice" || item.art === "nurtr" ? "Conceptual illustration · No production data" : item.art === "boxbay" ? "Personal prototype · Simulated yard" : "Business Shield · Hackathon prototype"}</figcaption></figure>
     </article>`).join("")}</div>
-    <a class="work-index-link" id="products" href="/work#products">Explore independent projects <span aria-hidden="true">↗</span></a>
+    <div class="featured-controls">
+      <p class="work-carousel-status" role="status" aria-live="polite" aria-atomic="true"><span data-work-position>01</span><span class="work-carousel-total"> / 0${featured.length}</span><span class="sr-only"> case studies</span></p>
+      <div class="carousel-controls" aria-label="Selected work carousel controls">
+        <button type="button" data-work-step="-1" aria-controls="impact" aria-label="Previous case study" disabled>←</button>
+        <button type="button" data-work-step="1" aria-controls="impact" aria-label="Next case study">→</button>
+      </div>
+    </div>
+    <a class="work-index-link" id="products" href="/work#products">Explore independent projects ${icon("arrow")}</a>
   </section>`;
 }
 
-function ribbon() {
-  const words = ["Accessible", "Built for people", "Web performance"];
-  const loop = Array.from({ length: 3 }, () => words).flat().map((word) => `<span>${e(word)}</span><i>✦</i>`).join("");
-  return `<div class="ribbon" aria-hidden="true"><div class="ribbon-track"><div>${loop}</div><div>${loop}</div></div></div>`;
+function hackathons(content) {
+  return `<section class="section home-hackathons" id="hackathons" tabindex="-1" aria-labelledby="home-hackathons-title">
+    ${heading("02 / Hackathons", "Hackathons", "Rapid prototypes, tight deadlines, and lessons from building under pressure.", "home-hackathons-title")}
+    <div class="hackathon-grid">${content.hackathons.map((project) => hackathonEntry(project, false, 3)).join("")}</div>
+    <a class="work-index-link" href="/work#hackathons">Explore the hackathon stories ${icon("arrow")}</a>
+  </section>`;
 }
 
 function writing(preview) {
   return `<section class="writing section" aria-labelledby="writing-title" data-compare="writing">
-    ${heading("Thoughts and blogs", "Read My Narrative", "Notes on building products, designing systems and working with AI.", "writing-title")}
+    ${heading("06 / Writing", "Notes from the work.", "Reflections on systems, product decisions and practical AI.", "writing-title")}
     <div class="article-grid">${articles.map(({ id, title, summary, paragraphs, status }) => {
       const body = preview || status === "approved" ? paragraphs.map((p) => `<p>${e(p)}</p>`).join("") : `<p>${e(summary)}</p>`;
       return `<article class="article-card" data-reveal data-compare="article">
-        <h3><a href="#${id}" data-article="${id}" aria-haspopup="dialog">${e(title)}<span aria-hidden="true">→</span></a></h3>
+        <p class="article-category">Engineering notes</p><h3><a href="#${id}" data-article="${id}" aria-haspopup="dialog">${e(title)}${icon("forward")}</a></h3><p class="article-summary">${e(summary)}</p>
         <details class="article-text" id="${id}"><summary>Read ${e(title)}</summary><div>${preview && status === "draft" ? '<p class="preview-label">Draft · Owner review</p>' : ""}${body}</div></details>
       </article>`;
     }).join("")}</div>
@@ -86,22 +97,21 @@ function writing(preview) {
 function services() {
   return `<section class="services section" id="principles" aria-labelledby="services-title" data-compare="services">
     <span class="anchor-target" id="engineering"></span>
-    ${heading("Engineering", "How I Can Help", "Building useful software for complex problems.", "services-title")}
-    <div class="service-grid">${capabilities.map(({ id, title, description }) => `<article class="service-card service-${id}" data-reveal data-compare="service">
-      <div class="service-copy"><h3><span aria-hidden="true">✦</span>${e(title)}</h3><p>${e(description)}</p></div>
-      ${serviceArt(id)}
+    ${heading("03 / Engineering", "From the interface to the system.", "The disciplines I bring to building useful, maintainable software.", "services-title")}
+    <div class="service-grid">${capabilities.map(({ id, title, description }, index) => `<article class="service-card service-${id}" data-reveal data-compare="service">
+      <div class="service-copy"><span class="icon-badge">${icon({ product: "rocket", architecture: "layers", frontend: "code", ai: "cpu" }[id])}</span><span class="service-index" aria-hidden="true">0${index + 1}</span><h3>${e(title)}</h3><p>${e(description)}</p></div>
     </article>`).join("")}</div>
-    <p class="sr-only">Tools and practices include ${skills.join(", ")}.</p>
+    <ul class="skill-list" aria-label="Tools and practices">${skills.map((skill) => `<li>${e(skill)}</li>`).join("")}</ul>
   </section>`;
 }
 
 function recognition(content) {
   return `<section class="recognition section" id="achievements" aria-labelledby="recognition-title" data-compare="recognition">
-    ${heading("Recognition", "Word on the Street", "Awards, milestones and a few things I’m proud of.", "recognition-title")}
+    ${heading("04 / Recognition", "Recognition along the way.", "Awards and milestones from the teams and communities I’ve worked with.", "recognition-title")}
     <div class="recognition-viewport" data-carousel role="region" aria-label="Professional recognition cards" tabindex="0">
       ${content.recognition.map(({ title, issuer, body, image, sample }) => `<article class="recognition-card" data-compare="recognition-card">
         <div class="recognition-meta">
-          <span class="recognition-avatar">${image && content.assets.has(image) ? photoImage(content.assets.get(image), { decorative: true }) : '<span aria-hidden="true">✦</span>'}</span>
+          <span class="recognition-avatar">${image && content.assets.has(image) ? photoImage(content.assets.get(image), { decorative: true }) : icon("flag")}</span>
           <div><h3>${e(title)}</h3><p>${e(issuer)}</p></div>
         </div>
         <p>${e(body)}</p>
@@ -117,29 +127,28 @@ function recognition(content) {
 
 function personal(content) {
   return `<section class="personal section" id="about" aria-labelledby="about-title" data-compare="about">
-    ${heading("About me", "Know Who I Am", "My journey in a few words.", "about-title")}
+    ${heading("05 / About", "Curiosity, put into practice.", "From visual design to enterprise engineering.", "about-title")}
     <div class="personal-copy" data-reveal>
       ${introduction.about.map((p) => `<p>${e(p)}</p>`).join("")}
-      <a class="button button-outline" href="/about">Know more <span aria-hidden="true">→</span></a>
+      <a class="button button-outline" href="/about">More about me ${icon("forward")}</a>
     </div>
-    <div class="polaroid" id="journey" data-reveal>
-      ${photography(content.assets, "casual-portrait", { sizes: "300px" })}
+    <div class="about-portrait" id="journey" data-reveal>
+      ${photography(content.assets, "profile-portrait", { sizes: "300px" })}
       <span>${e(content.profile.name)}</span>
     </div>
   </section>`;
 }
 
 function questions(content) {
-  const contactPhoto = content.assets.get("san-francisco-portrait");
+  const contactPhoto = content.assets.get("profile-portrait");
   return `<section class="faq section" id="faq" aria-labelledby="faq-title" data-compare="faq">
-    ${heading("Some doubts", "Frequently Asked Questions", "Your answers await right here.", "faq-title")}
-    <button class="button button-outline mobile-faq-toggle" type="button" aria-expanded="false" aria-controls="faq-questions">Frequently Asked Questions</button>
+    ${heading("07 / Next steps", "A few things you might ask.", "Opportunities, interests and how to get in touch.", "faq-title")}
     <div class="faq-layout">
       <div class="contact-card" id="contact" data-reveal data-compare="contact">
-        <h3>Have any more questions or want to start collaborating?</h3>
-        <div class="contact-picture">
-          ${contactPhoto ? photoImage(contactPhoto, { sizes: "(max-width: 809px) 280px, 420px" }) : ""}
-          <div class="contact-actions">${external(`mailto:${content.profile.email}`, "👋🏻 Let’s talk", "button button-primary")}</div>
+        <h3>Have a meaningful engineering challenge?</h3>
+        <p>I’m open to conversations about engineering, technical leadership and building useful products.</p><div class="contact-picture">
+          ${contactPhoto ? photoImage(contactPhoto, { sizes: "56px" }) : ""}
+          <div class="contact-actions">${external(`mailto:${content.profile.email}`, "Let’s talk", "button button-primary")}</div>
         </div>
       </div>
       <div class="accordion" id="faq-questions" data-reveal>${faq.map(({ question, answer }, index) => `<details name="portfolio-faq" data-compare="question"${index === 0 ? " open" : ""}>
@@ -151,5 +160,5 @@ function questions(content) {
 }
 
 export function home(content) {
-  return `${hero(content)}${featuredWork(content)}${ribbon()}${writing(content.preview)}${services()}${recognition(content)}${personal(content)}${questions(content)}`;
+  return `${hero(content)}${featuredWork(content)}${hackathons(content)}${playground({ compact: true })}${services()}${recognition(content)}${personal(content)}${writing(content.preview)}${questions(content)}`;
 }

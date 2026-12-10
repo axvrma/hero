@@ -1,39 +1,80 @@
-# AXVRMA portfolio implementation report
+# AXVRMA portfolio redesign — 10 December 2026
 
-The Vite static build replaces the former interface with the Personal Folio page sequence and responsive layouts. The homepage holds four case cards, three editorial cards, four animated engineering cards, the recognition carousel, About and FAQ. The two secondary page templates cover detailed work and the personal story. The source preserves Netlify configuration, the independent projects and demos, the printable résumé, the existing contact details and 72 direct redirects.
+The portfolio now uses an editorial design aimed at engineering hiring managers, with complete light and dark palettes and more distinct Work and About layouts. The introduction names Abhishek's current role, leads with his engineering work and offers selected-work and résumé actions. An owner-approved portrait, static employer marks, numbered sections and concise case-study outlines replace the former template's decorative rings, ribbon, stickers and continuous motion.
 
-- [Reference design audit and type identification](reference-design-audit.md)
-- [Asset inventory and publication status](ASSETS.md)
-- [Owner review register](CONTENT-REVIEW.md)
-- [Routes and legacy redirects](ROUTES.md)
+## Delivered behavior
 
-## Chromium visual comparison
+- Home presents all four featured stories in a swipeable scroll-snap carousel with previous/next controls, a slide counter and keyboard navigation, then presents engineering capabilities, user-controlled recognition, About, compact writing links, and an always-available FAQ/contact section.
+- Featured stories distinguish the problem, personal contribution and outcome. Conceptual enterprise illustrations and the BoxBay AI simulation retain explicit qualifications.
+- Work opens with an Atlas spotlight and a category index, then uses editorial case outlines beside their project summaries, a screenshot-led product gallery, experiment cards and a separate archive. Enterprise cases, all seven independent products, experiments, archives and demos remain accessible.
+- About combines a personal introduction, chronological career timeline, engineering principles linked to case studies, leadership reflections, influences and workshop imagery. The résumé separates experience and education, then presents recognition across its full width. The 404 shares the typography, appearance control and navigation. Résumé printing adds the owner's name and contact details, isolates career content, uses A4 margins and avoids splitting individual career/education/recognition entries where possible.
+- Appearance follows the system until the visitor explicitly chooses light or dark. The external head script remembers the choice, synchronizes open tabs, updates browser chrome and handles blocked storage without weakening the CSP. CSS supplies the no-script system fallback.
+- Manrope headings and Inter body text use existing local font files. The optional licensed-font build support is preserved. No frameworks or runtime dependencies were added.
+- All 72 permanent redirects, fragment targets, metadata, canonical behavior, structured data, sitemap, preview noindex handling and Netlify settings are retained.
+- Publication rules continue to exclude restricted metrics, uncleared photographs, production article drafts and sample testimonials. Existing source status and team attribution remain intact. Outstanding editorial approvals are still recorded in [the review register](CONTENT-REVIEW.md).
 
-Four of eight viewports met the 98% masked target. Raw full-page similarity ranged from 79.53% to 89.51%. Masked similarity ranged from 97.23% to 98.46%.
+## Dependency setup
 
-- **1920 × 1080** · 89.51% raw · 98.14% masked · 15.19% of pixels excluded.
-- **1440 × 900** · 86.89% raw · 98.45% masked · 19.98% of pixels excluded.
-- **1280 × 800** · 85.44% raw · 98.12% masked · 22.33% of pixels excluded.
-- **1024 × 768** · 85.78% raw · 97.63% masked · 21.00% of pixels excluded.
-- **768 × 1024** · 88.56% raw · 98.46% masked · 18.69% of pixels excluded.
-- **430 × 932** · 81.57% raw · 97.40% masked · 31.77% of pixels excluded.
-- **390 × 844** · 80.17% raw · 97.23% masked · 34.77% of pixels excluded.
-- **375 × 812** · 79.53% raw · 97.23% masked · 36.13% of pixels excluded.
+Used Node 24.24.0, ran `npm ci` and installed/verified Playwright Chromium through `npx playwright install chromium`. The initial install reported five dependency vulnerabilities. `npm audit fix` updated compatible lockfile dependencies without force or changes to the package manifest; the subsequent audit reported zero vulnerabilities.
 
-The raw score includes all visible differences. For the masked score, the script excludes the pixels occupied by changed glyphs and the clipped visible boxes of replacement artwork and photographs. It retains section boundaries, backgrounds, card geometry, spacing, and unmatched page height. The script limits the glyph mask to pixel changes inside measured text runs. Scores use Pixelmatch’s 0.1 per-pixel color tolerance with antialiasing included. The tolerance is independent of the percentage of pixels that match.
+## Verification
 
-These scores were recorded before the employer logos were added. The script captures every viewport from the same scroll origin and saves reference and local full-page screenshots, section crops, side-by-side views, difference images and measured box deltas in `.research/reference-comparison/`. Separate motion-enabled captures of the menu, work hover, accordion, reading dialog and carousel are in `.research/reference-interactions/`.
+| Check | Result |
+| --- | --- |
+| `PORTFOLIO_PREVIEW=1 npm run verify` | TypeScript, 25 unit tests and checked preview build passed |
+| `npm run test:e2e` against preview | 13 browser tests passed |
+| `CONTEXT=production SITE_URL=https://axvrma.com npm run build` | Passed, including all 72 redirect targets and local references |
+| `npm run test:e2e` against production | 21 browser tests passed, including deployment links, motion pause/reduction, carousel behavior, theme persistence, system changes, blocked storage, cross-tab synchronization and no-script access |
+| Responsive layout | All three pages checked in both themes at 1920, 1440, 1280, 1024, 768, 430, 390, 375 and 320px; no page overflow or clipped card content |
+| Accessibility | Tested Axe rules passed at 390 and 1440px on all three pages in both themes, including expanded forms and the certificate dialog; keyboard, menu, skip link, focus restoration and no-JavaScript navigation passed |
+| Interactions | FAQ, reading dialog, photo viewer, motion control, deep-linked disclosures, four demos at 320px, and print isolation passed |
+| Assets and browser errors | Local images decoded successfully; no console or page errors in tested page loads |
+| Visual inspection | Desktop/mobile baselines, 27 redesigned page captures, 404, and rendered résumé pages reviewed |
 
-All four featured card rectangles match at the three widest widths and at the four mobile-variant widths. At 1024 px, the case rectangles match after the tablet spacing refinement. Main navigation bounds match in all sampled viewports. Differences remain in commercial-font metrics, illustrated replacements, card content density, footer art and the mobile FAQ affordance.
+## Lighthouse
 
-## Verification and publication
+Lighthouse 13.6.0 audited all three production-configured pages on the local static server using mobile simulated throttling and the default light appearance.
 
-- The Node.js 24 production build, TypeScript, 24 unit tests and 12 Chromium tests passed. npm reported zero known dependency vulnerabilities. The local mobile Lighthouse run scored 100 in performance, accessibility, best practices and SEO, with 1.1 s LCP. [Lighthouse summary](lighthouse-summary.json)
-- All 72 redirects, their destination anchors and a 404 were exercised against the production artifact. Browser checks covered all eight requested sizes, keyboard navigation, mobile FAQ, motion controls, the image viewer, and the no-JavaScript fallback. Axe found no violations in the tested rules on the three pages at 390 and 1440 px.
-- The external demo URLs, professional links and repository destinations were checked. The browser-facing GitHub links to seven README files returned an upstream 503 during the batch, and the corresponding README files each returned 200 through GitHub’s raw-content endpoint.
-- Production output was checked for preview drafts and sample testimonials. The published metadata retains the canonical domain and preview mode emits the preview origin and noindex.
-- The review build uses the licensed Fraunces fallback. Pockota Medium requires a webfont licence. The employer logos are included in the review build. The DP World event photograph has a pending release status. The featured project cards use labeled illustrations where original images are unavailable.
-- The compact mobile FAQ gives small-screen visitors access to all four questions. The original mobile layout displays the contact card without accordion controls. The tablet displays a compact link for the third editorial card. The template badge and the template author’s imagery are replaced by the owner’s content and attribution.
-- The registered content still needs owner review for publishing factual figures, draft article prose and assets pending third-party clearance. The 2026 DP World award carries the owner-reported status. BoxBay is labeled a prototype.
+| Page | Performance | Accessibility | Best practices | SEO | LCP |
+| --- | --- | --- | --- | --- | --- |
+| Home | 97 | 100 | 100 | 100 | 2.6 s |
+| Work | 95 | 100 | 100 | 100 | 2.7 s |
+| About | 99 | 100 | 100 | 100 | 2.1 s |
 
-The [Netlify Deploy Preview](https://deploy-preview-1--axvrma.netlify.app/) is live from [draft pull request #1](https://github.com/axvrma/hero/pull/1). The preview serves the three pages, a tested legacy redirect and its noindex directives. It includes the labeled review content. The production domain continues to serve the existing deployment.
+Home and Work show the latest icon/motion pass; About shows the preceding page-revamp audit. These are local lab results, not field measurements. The latest homepage result is in [lighthouse-summary.json](lighthouse-summary.json); page-specific reports are in `.research/icons-motion/lighthouse-work/` and `.research/pages-and-themes/lighthouse-about/`.
+
+## Review artifacts and reproduction
+
+Run `node scripts/capture-redesign.mjs` against the built preview server. It writes full-page captures at nine viewport sizes, desktop/mobile viewport captures, a 404 capture and a résumé PDF into the ignored `.research/redesign/` directory. `CAPTURE_LABEL`, `CAPTURE_DIR`, `CAPTURE_THEME` and `PORTFOLIO_URL` customize the run. Dark is the capture default; the website follows system appearance until a choice is saved.
+
+The current workspace includes `before-home-desktop.png`, `before-home-mobile.png`, corresponding Work/About baselines, `after-home-1440-viewport.png`, `after-home-390-viewport.png`, all 27 page captures, and the final résumé print capture. The earlier redesign captures used the review build. The latest `.research/pages-and-themes/` captures include all three pages at nine sizes in each palette, light/dark viewport captures and three-page résumé print evidence from the production build. Lighthouse and the final build also use production filtering. Historical reference tools remain available, but similarity to the previous template is no longer an acceptance criterion.
+
+The local production preview is available on port 4173. This work did not publish or deploy the site.
+
+## Icons, motion and deployed projects
+
+The owner supplied a DNS screenshot with twelve project deployments. Direct HTTPS GET checks on 10 December 2026 returned HTTP 200 for each custom domain and its Netlify target. These checks establish reachability, not complete functional validation. The local check evidence is `.research/icons-motion/deployment-check.json`.
+
+The site now renders a shared outline-icon set across navigation, actions, skills, projects, principles and the personal timeline. Motion adds staggered entrances, card and icon hover feedback, image previews, native disclosure expansion, dialog entrances and supported theme crossfades. Reduced motion and the footer pause control remove the spatial animation while keeping interactions available.
+
+A six-project Home playground links into a full twelve-project Work directory. Feature OS is included as a feature-phone browser experiment. BoxBay AI gains an explicit simulation launch link with its qualifications preserved. Auditbench retains the desktop download and gains its public website action; Luminescent uses the custom domain. Servio's obsolete TLS warning is replaced with its still-relevant desktop-runtime boundary after the supplied custom domain passed the current check. Existing product source identities and legacy redirects remain intact.
+
+Final captures for this pass are in `.research/icons-motion/`, including light/dark Home, Work and About at desktop/mobile sizes and dedicated playground/directory captures. The detailed case-study registry still has seven independent products; the additional live directory intentionally does not fabricate case studies or source repositories for newly supplied deployments.
+
+The final performance pass preloads the self-hosted Inter body font to avoid a font-swap layout shift and serves the existing approved 480px portrait variant to mobile hero visitors. Desktop source choices and the original portrait assets are preserved.
+
+## Page navigation and section rail
+
+Home, Work and About in the header now open their canonical pages and mark the active page. A separate fixed right rail uses horizontal section markers with hover/focus labels and scroll tracking. The homepage rail links to Work, About and FAQ; secondary pages expose their own local sections. A compact reserved gutter keeps markers clear of text at narrow widths. The mobile menu's former empty-fragment selector path was removed so page navigation cannot trigger an invalid-selector exception. Checks cover desktop/mobile routing, local anchors, focus, scrolling, no-script access and both appearance modes.
+
+## Updated profile portrait
+
+The owner supplied a replacement portrait on 10 December 2026. Home's hero, About preview and contact thumbnail, plus the detailed About introduction, now use that single approved asset with responsive 480px, 240px and 128px JPEG sources. Color is preserved and face positioning is adjusted for the existing portrait, square and thumbnail frames. Former travel/casual captions were removed; historical recognition and workshop imagery remain associated with their original records. TypeScript, 25 unit tests, production output checks, responsive layouts at nine widths, local image loading and light/dark accessibility passed for this update.
+
+## Homepage hackathons and institution display
+
+Home now includes a dedicated Hackathons section after selected work, showing Excuse Generator 3000, Business Shield and PopPay with their existing results, screenshots, live demos and repository links. The shared card renderer keeps Home and Work consistent, and the right rail includes the new section. Existing `/#hackathons` links now reach the dedicated section rather than the carousel preview. The education institution heading is “Indian Institute of Technology Guwahati” as requested; certificate evidence and its provenance are preserved.
+
+## Fixed ambient background
+
+The shared shell includes a viewport-fixed decorative canvas with drifting glows, a subtle grid and floating particles. Its position remains independent of page scrolling, its colors follow appearance tokens, and it cannot intercept clicks or focus. Pause motion and reduced motion disable its animations; the print view hides it. Browser coverage verifies these behaviors on all three canonical pages.

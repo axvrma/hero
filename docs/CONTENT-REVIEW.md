@@ -26,7 +26,7 @@ The exact pending figures are recorded in the ignored local file `.asset-inbox/a
 - [x] Record the owner-confirmed UrStyleCoach, Nurtr, IRIS Worldwide, Airtel Africa and DP World timeline and the three DP World designations.
 - [ ] Establish whether cross-micro-frontend coordination and field highlighting are the same implementation or related projects. The site describes them independently.
 - [ ] Review the linked external résumé separately. The current PDF includes the Senior Software Engineer title and the 2023 award. It omits the detailed DP World progression, Nurtr chapter, exact IIT programme and completion date, invoice leadership and 2026 award now covered by the printable site résumé. It also points to the earlier Netlify portfolio address.
-- [ ] Approve any future BoxBay AI source or demo destination. The Work page describes a personal simulation.
+- [x] Use the owner-supplied BoxBay AI demo destination from the 10 December 2026 deployment screenshot: https://boxbay-ai.axvrma.com. The public page and portfolio continue to describe an independent simulation. Any additional source or demo destination still requires owner direction.
 
 ## Personal Folio review build
 

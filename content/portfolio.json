@@ -116,13 +116,13 @@
   ],
   "education": [
     {
-      "institution": "Electronics & ICT Academy, Indian Institute of Technology Guwahati",
+      "institution": "Indian Institute of Technology Guwahati",
       "degree": "Post Graduate Certification Programme in Artificial Intelligence and Machine Learning",
       "duration": "26 June 2025 – 20 May 2026",
       "partner": "Emeritus",
       "specialisations": ["Explainable AI (XAI)", "Cybersecurity"],
       "completion": "6 July 2026",
-      "shortInstitution": "E&ICT Academy, IIT Guwahati",
+      "shortInstitution": "IIT Guwahati",
       "shortDegree": "PG Certification in AI & ML"
     },
     {

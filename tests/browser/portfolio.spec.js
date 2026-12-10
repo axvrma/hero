@@ -6,45 +6,67 @@ import { featured } from "../../content/personal-folio.mjs";
 import { enterpriseCases } from "../../content/enterprise.mjs";
 import { hackathonProjects } from "../../content/hackathons.mjs";
 
+test.use({ colorScheme: "dark" });
+
 const routes = ["/", "/work", "/about"];
 const redirects = JSON.parse(await readFile(".generated/redirects.json", "utf8"));
 const axeTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const viewports = [[1920, 1080], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [430, 932], [390, 844], [375, 812]];
+const viewports = [[1920, 1080], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [430, 932], [390, 844], [375, 812], [320, 812]];
 
-test("desktop navigation links to the four homepage sections", async ({ page }) => {
+test("header navigation opens Home, Work and About pages with the current page marked", async ({ page }) => {
   await page.goto("/");
-  const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(nav.getByRole("link")).toHaveText(["Home", "Work", "About", "FAQ"]);
-  for (const [label, fragment] of [["Work", "work"], ["About", "about"], ["FAQ", "faq"], ["Home", "home"]]) {
-    await nav.getByRole("link", { name: label }).click();
-    await expect(page).toHaveURL(new RegExp(`/#${fragment}$`));
+  for (const [label, route] of [["Work", "/work"], ["About", "/about"], ["Home", "/"]]) {
+    const nav = page.getByRole("navigation", { name: "Main navigation" });
+    await expect(nav.getByRole("link")).toHaveText(["Home", "Work", "About"]);
+    await nav.getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(new URL(route, "http://127.0.0.1:4173").href);
+    await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
   }
 });
 
-test("mobile menu supports keyboard, Escape and anchor activation", async ({ page }) => {
+test("mobile menu supports keyboard, Escape and page navigation without fragment errors", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   const button = page.getByRole("button", { name: "Open menu" });
   await button.focus();
   await page.keyboard.press("Enter");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(nav.getByRole("link")).toHaveText(["Home", "Work", "About", "FAQ"]);
+  await expect(nav.getByRole("link")).toHaveText(["Home", "Work", "About"]);
   await page.keyboard.press("Escape");
   await expect(button).toBeFocused();
   await expect(nav).toHaveCount(0);
-  await button.click();
-  await nav.getByRole("link", { name: "Work" }).click();
-  await expect(page).toHaveURL(/#work$/);
-  await expect(page.locator("#work")).toBeFocused();
-  await expect(button).toHaveAttribute("aria-expanded", "false");
-  const questions = page.getByRole("button", { name: "Frequently Asked Questions" });
-  await expect(questions).toHaveAttribute("aria-expanded", "false");
-  await button.click();
-  await nav.getByRole("link", { name: "FAQ" }).click();
-  await expect(page).toHaveURL(/#faq$/);
-  await expect(questions).toHaveAttribute("aria-expanded", "true");
-  await page.locator(".accordion details").last().locator("summary").click();
-  await expect(page.getByText(/Connect with me through LinkedIn/)).toBeVisible();
+  for (const [label, route] of [["Work", "/work"], ["About", "/about"], ["Home", "/"]]) {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(new URL(route, "http://127.0.0.1:4173").href);
+    await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("the fixed section rail tracks scrolling and provides local anchors on each page", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const rail = page.getByRole("navigation", { name: "Page sections" });
+  expect(await rail.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("aria-label")))).toEqual(["Work", "Hackathons", "About", "FAQ"]);
+  await expect(rail).toHaveCSS("position", "fixed");
+  for (const [label, id] of [["Work", "work"], ["About", "about"], ["FAQ", "faq"]]) {
+    const link = rail.getByRole("link", { name: label, exact: true });
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeFocused();
+    await expect(link).toHaveAttribute("aria-current", "location");
+  }
+  await page.locator("#about").scrollIntoViewIfNeeded();
+  await expect(rail.getByRole("link", { name: "About", exact: true })).toHaveAttribute("aria-current", "location");
+  for (const [route, id, label] of [["/work", "products", "Products"], ["/about", "resume", "Résumé"]]) {
+    await page.goto(route);
+    await page.getByRole("navigation", { name: "Page sections" }).getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${route}#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeFocused();
+  }
 });
 
 test("skip link and call to action are reachable by keyboard", async ({ page }) => {
@@ -54,7 +76,7 @@ test("skip link and call to action are reachable by keyboard", async ({ page }) 
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.locator(".hero-actions").getByRole("link", { name: /Let’s talk/ })).toBeFocused();
+  await expect(page.locator(".hero-actions").getByRole("link", { name: /View selected work/ })).toBeFocused();
 });
 
 test("the generated sitemap and all legacy routes resolve", async ({ request }) => {
@@ -89,9 +111,9 @@ test("featured case links resolve to the right work chapters", async ({ page }) 
   await expect(cards).toHaveCount(featured.length);
   for (const item of featured) {
     const card = cards.filter({ hasText: item.title });
-    await expect(card.getByRole("link", { name: /View case study/ })).toHaveAttribute("href", `/work#${item.id}`);
+    await expect(card.getByRole("link", { name: /Read case study/ })).toHaveAttribute("href", `/work#${item.id}`);
   }
-  await cards.first().getByRole("link", { name: /View case study/ }).click();
+  await cards.first().getByRole("link", { name: /Read case study/ }).click();
   await expect(page).toHaveURL(/\/work#intelligent-invoice-processing$/);
   const details = page.locator("#details-intelligent-invoice-processing");
   await expect(details).toHaveJSProperty("open", true);
@@ -99,6 +121,48 @@ test("featured case links resolve to the right work chapters", async ({ page }) 
   await expect(details).toHaveJSProperty("open", false);
   await page.goto("/work/lighthouse-agent");
   await expect(page.locator("#details-auditbench")).toHaveJSProperty("open", true);
+});
+
+test("selected work carousel supports controls, keyboard, touch scrolling and the hackathons anchor", async ({ page, browser, baseURL }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#work");
+  const track = page.getByRole("region", { name: "Selected work", exact: true });
+  const previous = page.getByRole("button", { name: "Previous case study" });
+  const next = page.getByRole("button", { name: "Next case study" });
+  const position = page.locator("[data-work-position]");
+  await expect(previous).toBeDisabled();
+  await next.click();
+  await expect(position).toHaveText("02");
+  await track.focus();
+  await track.press("End");
+  await expect(position).toHaveText("04");
+  await expect(next).toBeDisabled();
+  await track.press("ArrowLeft");
+  await expect(position).toHaveText("03");
+  await previous.click();
+  await expect(position).toHaveText("02");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(position).toHaveText("02");
+  await track.focus();
+  await track.press("Home");
+  await expect(position).toHaveText("01");
+  // Dispatch actual touch gestures through Chromium's input protocol.
+  const session = await page.context().newCDPSession(page);
+  await track.scrollIntoViewIfNeeded();
+  const bounds = await track.boundingBox();
+  await session.send("Input.synthesizeScrollGesture", {
+    x: bounds.x + bounds.width * .8, y: Math.max(100, bounds.y + 200),
+    xDistance: -300, yDistance: 0, gestureSourceType: "touch", speed: 800,
+  });
+  await expect(position).toHaveText("02");
+  await page.goto("/#hackathons");
+  await expect(page.locator("#hackathons").getByRole("heading", { name: "Hackathons", exact: true })).toBeInViewport();
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
+  const noScript = await context.newPage();
+  await noScript.goto("/#hackathons");
+  await expect(noScript.locator("#hackathons").getByRole("heading", { name: "Hackathons", exact: true })).toBeInViewport();
+  await expect(noScript.locator(".featured-controls")).toBeHidden();
+  await context.close();
 });
 
 test("enterprise history and independent project links are preserved", async ({ page }) => {
@@ -120,28 +184,27 @@ test("enterprise history and independent project links are preserved", async ({ 
   await expect(page.locator("#boxbay-ai")).toContainText("hypothetical");
 });
 
-test("all eight viewports have responsive controls, fonts and no horizontal overflow", async ({ page }) => {
+test("all nine viewports keep every page responsive with readable content and local fonts", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [width, height] of viewports) {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
-    expect(await page.evaluate(async () => {
-      await document.fonts.ready;
-      return {
-        width: document.documentElement.scrollWidth,
-        fontFailures: [...document.fonts].filter(({ status }) => status === "error").length,
-        bodyFontLoaded: [...document.fonts].some(({ family, status }) => family === "Manrope" && status === "loaded"),
-      };
-    }), `${width}×${height}`).toEqual({ width, fontFailures: 0, bodyFontLoaded: true });
-    if (width < 810) {
-      for (const button of await page.locator(".hero-actions .button").all()) expect((await button.boundingBox()).width).toBe(312);
+    for (const route of routes) {
+      await page.goto(route);
+      expect(await page.evaluate(async () => {
+        await document.fonts.ready;
+        return {
+          width: document.documentElement.scrollWidth,
+          fontFailures: [...document.fonts].filter(({ status }) => status === "error").length,
+          bodyFontLoaded: [...document.fonts].some(({ family, status }) => family === "Inter" && status === "loaded"),
+          headingFontLoaded: [...document.fonts].some(({ family, status }) => family === "Manrope" && status === "loaded"),
+        };
+      }), `${route} at ${width}×${height}`).toEqual({ width, fontFailures: 0, bodyFontLoaded: true, headingFontLoaded: true });
+      const clipped = await page.locator(".case-copy, .secondary-card, .article-card, .contact-card").evaluateAll((nodes) =>
+        nodes.filter((node) => node.scrollWidth > node.clientWidth + 1).map((node) => node.id || node.className));
+      expect(clipped, `${route} clipped content at ${width}px`).toEqual([]);
     }
-  }
-  for (const width of [809, 810, 1279, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const expected = width < 810 ? 328 : width < 1280 ? 726 : 1024;
-    expect((await page.locator(".case-card").first().boundingBox()).width, `${width}px breakpoint`).toBe(expected);
+    if (width < 810) await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+    else await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
   }
   for (const path of ["/work#configuration-driven-ui", "/about#story-first-program", "/work#atlas", "/work#design-spec-generator"]) {
     await page.setViewportSize({ width: 320, height: 812 });
@@ -183,22 +246,26 @@ test("accordion opens a single answer, article opens a dialog, and carousel resp
 
 test("real scrolling reveals sections, and motion can be paused", async ({ page }) => {
   await page.goto("/");
-  const card = page.locator(".case-card").last();
+  const card = page.locator(".service-card").last();
   await expect(card).not.toHaveClass(/revealed/);
   await card.scrollIntoViewIfNeeded();
   await expect(card).toHaveClass(/revealed/);
   const motion = page.getByRole("button", { name: "Pause motion" });
   await motion.click();
   await expect(page.getByRole("button", { name: "Resume motion" })).toHaveAttribute("aria-pressed", "true");
-  const animationState = await page.locator(".employer-track").evaluate((node) => getComputedStyle(node).animationPlayState);
-  expect(animationState).toBe("paused");
+  expect(await page.locator(".case-card").first().evaluate((node) => getComputedStyle(node).transitionDuration)).toBe("0s");
+  expect(await page.locator(".employer-track").evaluate((node) => getComputedStyle(node).animationName)).toBe("none");
+  await page.getByRole("button", { name: "Resume motion" }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(page.locator(".service-card").last()).toHaveCSS("opacity", "1");
 });
 
 test("native no-script content, real certificate and résumé remain usable", async ({ browser, page, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
   const staticPage = await context.newPage();
   await staticPage.goto("/");
-  await staticPage.getByRole("navigation").getByRole("link", { name: "FAQ" }).click();
+  await staticPage.getByRole("navigation", { name: "Page sections" }).getByRole("link", { name: "FAQ", exact: true }).click();
   await expect(staticPage).toHaveURL(/#faq$/);
   await staticPage.locator(".accordion details").last().locator("summary").click();
   await expect(staticPage.getByText(/Connect with me through LinkedIn/)).toBeVisible();
@@ -210,6 +277,41 @@ test("native no-script content, real certificate and résumé remain usable", as
   await expect(page.getByRole("dialog").getByRole("img")).toHaveAttribute("src", /iit-guwahati.*redacted.webp$/);
   await page.getByRole("button", { name: "Close image" }).click();
   await expect(page.getByRole("link", { name: "Expand certificate" })).toBeFocused();
+});
+
+test("engineering demos work at 320px and résumé printing isolates career content", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto("/work#dynamic-shipment-workflows");
+  const shipment = page.locator('[data-demo="shipment"]');
+  await shipment.locator("summary").click();
+  await shipment.getByLabel("Temperature-controlled freight", { exact: true }).check();
+  await expect(shipment.getByLabel(/Check temperature range/)).toBeVisible();
+  await shipment.getByLabel(/Check temperature range/).check();
+  await expect(shipment.getByRole("status")).toContainText("1 of 3");
+  const regions = page.locator('[data-demo="regions"]');
+  await regions.locator("summary").click();
+  await regions.getByLabel("Highlands", { exact: true }).check();
+  await expect(regions.getByLabel("Access notes", { exact: true })).toBeVisible();
+  const life = page.locator('[data-demo="life"]');
+  await life.locator("summary").click();
+  await life.getByLabel("Starting date").fill("2000-01-01");
+  await life.getByRole("button", { name: "Calculate elapsed time" }).click();
+  await expect(life.getByRole("status")).toContainText("Elapsed time calculated");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.goto("/about#story-first-program");
+  const calculator = page.locator('[data-demo="calculator"]');
+  await calculator.locator("summary").click();
+  await calculator.getByLabel("Expression").fill("2 + 3 × 4");
+  await calculator.getByRole("button", { name: "Calculate", exact: true }).click();
+  await expect(calculator.locator("output")).toHaveText("Result: 14");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".resume-print-heading")).toBeVisible();
+  await expect(page.locator(".resume-print-heading")).toContainText("Abhishek Verma");
+  await expect(page.locator(".site-header")).toBeHidden();
+  await expect(page.locator("#story")).toBeHidden();
+  await expect(page.locator(".resume .actions")).toBeHidden();
+  await expect(page.locator(".resume")).toBeVisible();
 });
 
 test("built pages use local images and do not produce console errors", async ({ page }) => {

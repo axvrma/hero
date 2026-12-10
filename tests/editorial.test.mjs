@@ -98,7 +98,7 @@ test("missing approved photos are omitted and present approved photos escape use
 test("the editorial manifest publishes supplied cleared derivatives and keeps pending assets out", async () => {
   const available = await availableAssets(editorialAssets);
   assert.deepEqual([...available.keys()], [
-    "professional-portrait", "casual-portrait", "san-francisco-portrait", "google-assistant-2018", "iit-guwahati-certificate", "workshop-hardware",
+    "professional-portrait", "casual-portrait", "san-francisco-portrait", "profile-portrait", "google-assistant-2018", "iit-guwahati-certificate", "workshop-hardware",
     "logo-dp-world", "logo-airtel", "logo-iris", "logo-nurtr", "logo-urstylecoach",
   ]);
   assert.equal(available.get("professional-portrait").provenance, "ai-assisted-portrait");

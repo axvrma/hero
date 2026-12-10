@@ -39,6 +39,15 @@ export const editorialAssets = [
     focalPoint: "center", attribution: null, provenance: "owner-supplied-photo", publication: "approved", rights: "cleared",
   },
   {
+    id: "profile-portrait", path: "/images/portraits/profile-portrait.jpg", width: 480, height: 640,
+    variants: [
+      { path: "/images/portraits/profile-portrait-128.jpg", width: 128 },
+      { path: "/images/portraits/profile-portrait-240.jpg", width: 240 },
+    ],
+    alt: "Abhishek Verma wearing glasses and a black jacket, seated at a desk", caption: null,
+    focalPoint: "top", attribution: null, provenance: "ai-assisted-portrait", ownerApproval: "granted", publication: "approved", rights: "cleared",
+  },
+  {
     id: "google-assistant-2018", path: "/images/recognition/google-assistant-2018.webp", width: 1320, height: 1181,
     variants: variants("recognition/google-assistant-2018", [480, 768]),
     alt: "Abhishek holding his Google Assistant developer recognition letter", caption: "Google Assistant developer recognition · 2018",

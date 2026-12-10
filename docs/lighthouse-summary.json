@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-27T10:35:46.412Z",
+  "date": "2026-12-10T07:30:08.210Z",
   "url": "http://127.0.0.1:4173/",
   "version": "13.6.0",
   "settings": {
@@ -14,31 +14,31 @@
     }
   },
   "categories": {
-    "performance": 100,
+    "performance": 97,
     "accessibility": 100,
     "best-practices": 100,
     "seo": 100
   },
   "metrics": {
     "first-contentful-paint": {
-      "value": 1052.604,
-      "display": "1.1 s"
+      "value": 1504.538,
+      "display": "1.5 s"
     },
     "largest-contentful-paint": {
-      "value": 1052.604,
-      "display": "1.1 s"
+      "value": 2554.538,
+      "display": "2.6 s"
     },
     "cumulative-layout-shift": {
-      "value": 0.001096589427572641,
-      "display": "0.001"
+      "value": 0,
+      "display": "0"
     },
     "total-blocking-time": {
-      "value": 0,
-      "display": "0 ms"
+      "value": 32,
+      "display": "30 ms"
     },
     "speed-index": {
-      "value": 1052.604,
-      "display": "1.1 s"
+      "value": 1504.538,
+      "display": "1.5 s"
     }
   }
 }
