@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { products as registry } from "../content/products.mjs";
 import { hackathonProjects } from "../content/hackathons.mjs";
 import { escape as e, resolveOrigin, safeUrl } from "./lib/content.mjs";
+import { analyticsTag } from "./lib/analytics.mjs";
 import * as site from "../src/components/site.mjs";
 import { recognition, testimonials } from "../content/personal-folio.mjs";
 import { career, motivations, principles } from "../content/editorial.mjs";
@@ -36,6 +37,7 @@ const legacy = JSON.parse(
 );
 const shell = await readFile("index.html", "utf8");
 const origin = resolveOrigin();
+const analytics = analyticsTag(origin);
 const aliases = new Map(
   registry.flatMap((p) => p.legacy.map((id) => [id, p.id])),
 );
@@ -149,6 +151,7 @@ ${canonical ? `<meta property="og:url" content="${e(canonical)}">` : ""}
 <meta property="og:image:alt" content="${e(`${content.profile.name}, ${content.profile.role} at ${content.currentJob.company}`)}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+${path !== "/404" ? analytics : ""}
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>` : ""}`;
   const html = shell
     .replace("<!-- META -->", () => meta)

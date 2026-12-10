@@ -10,9 +10,9 @@ HTML text and attributes are escaped. Preserved legacy documentation is processe
 
 ## Browser and deployment policy
 
-Netlify headers enforce same-origin script/style/font/image/connect policies, disallow frames and plugins, prevent framing, disable unused camera/microphone/geolocation permissions, prevent MIME sniffing, and set strict referrer and HTTPS policies. Public pages make no analytics, Firebase, CMS or remote font requests.
+Netlify headers enforce same-origin styles and fonts, disallow frames and plugins, prevent framing, disable unused camera/microphone/geolocation permissions, prevent MIME sniffing, and set strict referrer and HTTPS policies. Script, image and connection policies additionally allow the Google-documented GA4 endpoints without Ads features. Inline executable scripts and eval remain blocked. The site makes no Firebase, CMS or remote font requests.
 
-There are no required secrets. `.env.example` documents only optional SITE_URL metadata configuration. Local environment files remain ignored. Netlify deployment credentials belong to the hosting platform rather than browser code. Missing paths, including retired administrative/API paths, return the static 404 rather than an SPA success page.
+There are no required secrets. `.env.example` documents metadata, preview, font and GA4 configuration. The measurement ID is public configuration; Netlify production uses `G-6LX0PRSXXC`. The generator includes the external analytics bootstrap only with a valid ID, a production context and an HTTPS origin, excluding the 404. A runtime origin check prevents production artifacts reporting visits from local or preview hosts. The bootstrap supports Google's `ga-disable-MEASUREMENT_ID` opt-out flag and disables Google signals and advertising personalization signals. Local environment files remain ignored. Netlify deployment credentials belong to the hosting platform rather than browser code. Missing paths, including retired administrative/API paths, return the static 404 rather than an SPA success page.
 
 ## Verification scope
 
