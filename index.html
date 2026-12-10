@@ -13,10 +13,31 @@
   </head>
   <body>
     <div class="ambient-background" aria-hidden="true">
-      <div class="ambient-glow ambient-glow-primary"></div>
-      <div class="ambient-glow ambient-glow-secondary"></div>
-      <div class="ambient-grid"></div>
-      <div class="ambient-particles"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <svg class="ambient-wave ambient-wave-primary" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs><path id="ambient-wave-curve" d="M-200 660C160 980 350 160 760 370S1390 870 1800 200" /></defs>
+        <use href="#ambient-wave-curve" y="-100" />
+        <use href="#ambient-wave-curve" y="-74" />
+        <use href="#ambient-wave-curve" y="-48" />
+        <use href="#ambient-wave-curve" y="-22" />
+        <use href="#ambient-wave-curve" y="4" />
+        <use href="#ambient-wave-curve" y="30" />
+        <use href="#ambient-wave-curve" y="56" />
+        <use href="#ambient-wave-curve" y="82" />
+        <use href="#ambient-wave-curve" y="108" />
+        <use href="#ambient-wave-curve" y="134" />
+        <use href="#ambient-wave-curve" y="160" />
+        <use href="#ambient-wave-curve" y="186" />
+      </svg>
+      <svg class="ambient-wave ambient-wave-secondary" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <use href="#ambient-wave-curve" y="-100" />
+        <use href="#ambient-wave-curve" y="-64" />
+        <use href="#ambient-wave-curve" y="-28" />
+        <use href="#ambient-wave-curve" y="8" />
+        <use href="#ambient-wave-curve" y="44" />
+        <use href="#ambient-wave-curve" y="80" />
+        <use href="#ambient-wave-curve" y="116" />
+        <use href="#ambient-wave-curve" y="152" />
+      </svg>
     </div>
     <!-- HEADER -->
     <main id="main" tabindex="-1"><!-- BODY --></main>

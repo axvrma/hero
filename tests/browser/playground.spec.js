@@ -58,21 +58,21 @@ test("the ambient background stays fixed on every page and respects motion prefe
   for (const route of ["/", "/work", "/about"]) {
     await page.goto(route);
     const background = page.locator(".ambient-background");
-    const glow = page.locator(".ambient-glow-primary");
+    const wave = page.locator(".ambient-wave-primary");
     await expect(background).toHaveAttribute("aria-hidden", "true");
     await expect(background).toHaveCSS("position", "fixed");
     await expect(background).toHaveCSS("pointer-events", "none");
-    await expect(glow).toHaveCSS("animation-name", "ambient-primary");
-    await expect(glow).toHaveCSS("animation-play-state", "running");
+    await expect(wave).toHaveCSS("animation-name", "ambient-wave-flow");
+    await expect(wave).toHaveCSS("animation-play-state", "running");
     const initial = await background.boundingBox();
     await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
     expect(await background.boundingBox()).toEqual(initial);
     await page.getByRole("button", { name: "Pause motion", exact: true }).click();
-    await expect(glow).toHaveCSS("animation-name", "none");
+    await expect(wave).toHaveCSS("animation-name", "none");
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".ambient-glow-primary")).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".ambient-wave-primary")).toHaveCSS("animation-name", "none");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".ambient-background")).toBeHidden();
 });
