@@ -24,7 +24,7 @@ Used Node 24.24.0, ran `npm ci` and installed/verified Playwright Chromium throu
 | `PORTFOLIO_PREVIEW=1 npm run verify` | TypeScript, 25 unit tests and checked preview build passed |
 | `npm run test:e2e` against preview | 13 browser tests passed |
 | `CONTEXT=production SITE_URL=https://axvrma.com npm run build` | Passed, including all 72 redirect targets and local references |
-| `npm run test:e2e` against production | 21 browser tests passed, including deployment links, motion pause/reduction, carousel behavior, theme persistence, system changes, blocked storage, cross-tab synchronization and no-script access |
+| `npm run test:e2e` against production | 22 browser tests passed, including deployment links, motion pause/reduction, carousel behavior, theme persistence, system changes, blocked storage, cross-tab synchronization and no-script access |
 | Responsive layout | All three pages checked in both themes at 1920, 1440, 1280, 1024, 768, 430, 390, 375 and 320px; no page overflow or clipped card content |
 | Accessibility | Tested Axe rules passed at 390 and 1440px on all three pages in both themes, including expanded forms and the certificate dialog; keyboard, menu, skip link, focus restoration and no-JavaScript navigation passed |
 | Interactions | FAQ, reading dialog, photo viewer, motion control, deep-linked disclosures, four demos at 320px, and print isolation passed |
