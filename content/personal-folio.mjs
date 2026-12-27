@@ -110,7 +110,7 @@ export const recognition = [
   { title: "First place", issuer: "Microsoft GitTogether", hackathon: "excuse-generator-3000" },
   { title: "Finalist", issuer: "Paytm Hackathon", hackathon: "paytm-hackathon", image: "paytm-hackathon-photo" },
   { title: "Developer recognition", issuer: "Google Assistant · 2018", achievement: 4, image: "google-assistant-2018" },
-  { title: "Rank 544", issuer: "TCS CodeVita · Season 5", body: "Placed 544th in the fifth season of the CodeVita programming competition. Rank supplied by Abhishek." },
+  { title: "Rank 544", issuer: "TCS CodeVita · Season 5", body: "Placed 544th in the fifth season of the CodeVita programming competition." },
   { title: "First place", issuer: "Major League Hacking · 2020", achievement: 3 },
 ];
 

@@ -233,13 +233,18 @@ test("accordion opens a single answer, article opens a dialog, and carousel resp
   await faq.nth(1).locator("summary").press("Enter");
   await expect(faq.nth(1)).toHaveJSProperty("open", true);
   await expect(faq.first()).toHaveJSProperty("open", false);
+  // Production omits Writing until an article is approved; review builds include drafts.
   const article = page.locator("[data-article]").first();
-  await article.click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator(".reading-body")).not.toBeEmpty();
-  await page.keyboard.press("Escape");
-  await expect(article).toBeFocused();
+  if (await article.count()) {
+    await article.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".reading-body")).not.toBeEmpty();
+    await page.keyboard.press("Escape");
+    await expect(article).toBeFocused();
+  } else {
+    await expect(page.locator(".writing")).toHaveCount(0);
+  }
   await page.getByRole("button", { name: "Next recognition" }).click();
   await expect.poll(() => page.locator("[data-carousel]").evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
 });

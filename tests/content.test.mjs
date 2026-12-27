@@ -2,6 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { escape, safeUrl, cleanLegacy, resolveOrigin } from "../scripts/lib/content.mjs";
 import { products } from "../content/products.mjs";
+import { recognition } from "../content/personal-folio.mjs";
+import { hackathonProjects } from "../content/hackathons.mjs";
+import { readableArticles } from "../src/components/homepage.mjs";
+import { hackathonEntry } from "../src/components/hackathons.mjs";
 import { readFile } from "node:fs/promises";
 test("flagships retain editorial order, required live URLs and original repository identities", () => {
   assert.deepEqual(
@@ -73,4 +77,20 @@ test("original career recognition and contact channels remain in local portfolio
   }
   assert.ok(snapshot.profile.instagram);
   assert.ok(snapshot.profile.phone);
+});
+
+test("only approved articles are public, while review builds include drafts", () => {
+  const items = [{ id: "a", status: "draft" }, { id: "b", status: "approved" }];
+  assert.deepEqual(readableArticles(items, false).map(({ id }) => id), ["b"]);
+  assert.deepEqual(readableArticles(items, true).map(({ id }) => id), ["a", "b"]);
+});
+
+test("public recognition and hackathon labels carry no internal review notes or repeats", async () => {
+  const snapshot = await readFile(new URL("../content/portfolio.json", import.meta.url), "utf8");
+  const published = JSON.stringify([JSON.parse(snapshot).achievements, recognition]);
+  assert.doesNotMatch(published, /owner-reported|pending|supplied by/i);
+  for (const project of hackathonProjects) {
+    const label = hackathonEntry(project).match(/class="case-label">([^<]*)</)[1].split(" · ");
+    assert.equal(new Set(label).size, label.length, project.id);
+  }
 });

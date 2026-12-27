@@ -39,11 +39,14 @@ test("motion feedback works and remains static when paused or reduced", async ({
   await first.hover();
   await expect(first).toHaveCSS("transform", "none");
   await expect(first).toHaveCSS("transition-duration", "0s");
-  await page.locator("[data-article]").first().click();
-  await expect(page.locator(".reading-dialog")).toBeVisible();
-  await expect(page.locator(".reading-dialog")).toHaveCSS("animation-name", "none");
-  await expect(page.locator(".reading-dialog")).toHaveCSS("opacity", "1");
-  await page.keyboard.press("Escape");
+  const article = page.locator("[data-article]").first();
+  if (await article.count()) {
+    await article.click();
+    await expect(page.locator(".reading-dialog")).toBeVisible();
+    await expect(page.locator(".reading-dialog")).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".reading-dialog")).toHaveCSS("opacity", "1");
+    await page.keyboard.press("Escape");
+  }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await first.hover();
