@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { products } from "../../content/products.mjs";
+import { caseCards } from "../../content/case-cards.mjs";
 import { enterpriseCases } from "../../content/enterprise.mjs";
 import { hackathonProjects } from "../../content/hackathons.mjs";
 
@@ -100,13 +101,12 @@ test("home links open the matching story on the Work page", async ({ page }) => 
   }
   await page.getByRole("link", { name: "Read the case study" }).click();
   await expect(page).toHaveURL("/work#intelligent-invoice-processing");
-  const details = page.locator("#details-intelligent-invoice-processing");
-  await expect(details).toHaveJSProperty("open", true);
-  await expect(details.locator("summary").first()).toBeInViewport();
-  await details.locator("summary").first().press("Enter");
-  await expect(details).toHaveJSProperty("open", false);
+  await expect(page.getByRole("heading", { name: "Intelligent Invoice Processing" })).toBeInViewport();
   await page.goto("/work/lighthouse-agent");
-  await expect(page.locator("#details-auditbench")).toHaveJSProperty("open", true);
+  const story = page.locator("#details-auditbench");
+  await expect(story).toHaveJSProperty("open", true);
+  await story.locator("summary").press("Enter");
+  await expect(story).toHaveJSProperty("open", false);
 });
 
 test("card galleries scroll by button, and hide the buttons when every card fits", async ({ page }) => {
@@ -137,8 +137,8 @@ test("enterprise history and independent project links are preserved", async ({ 
   for (const { id, title } of enterpriseCases) {
     const entry = page.locator(`#${id}`);
     await expect(entry.getByRole("heading", { name: title })).toBeVisible();
-    await entry.locator("summary").first().click();
-    await expect(entry.getByText("My contribution", { exact: true })).toBeVisible();
+    await expect(entry.locator(".story-card")).toHaveCount(caseCards[id].length);
+    await expect(entry.getByText("My part", { exact: true })).toBeVisible();
   }
   for (const { id, live, source } of [...products, ...hackathonProjects]) {
     const entry = page.locator(`#${id}`);
@@ -177,6 +177,26 @@ test("all nine viewports keep every page responsive with readable content and lo
   }
 });
 
+test("case study and product story carousels move one card at a time", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [id, name] of [["intelligent-invoice-processing", "Intelligent Invoice Processing"], ["servio", "Servio"]]) {
+    await page.goto(`/work#${id}`);
+    const gallery = page.getByRole("region", { name: `${name} in 5 cards` });
+    const next = page.getByRole("button", { name: `Next card about ${name}`, exact: true });
+    const second = gallery.locator(".story-card").nth(1);
+    await next.click();
+    await expect(second).toBeInViewport({ ratio: .95 });
+    for (let step = 0; step < 3; step += 1) {
+      const from = await gallery.evaluate((node) => node.scrollLeft);
+      await next.click();
+      await expect.poll(() => gallery.evaluate((node) => node.scrollLeft)).toBeGreaterThan(from);
+    }
+    await expect(next).toBeDisabled();
+    await expect(gallery.locator(".story-card").last()).toBeInViewport({ ratio: .95 });
+  }
+});
+
 test("articles open in a dialog once one is readable", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -202,8 +222,7 @@ test("native no-script content, real certificate and résumé remain usable", as
   await expect(staticPage.locator(".statement [data-word]").first()).toHaveCSS("color", "rgb(29, 29, 31)");
   await expect(staticPage.locator(".ledger .posted")).toHaveCSS("opacity", "1");
   await staticPage.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Work" }).click();
-  await staticPage.locator("#intelligent-invoice-processing summary").first().click();
-  await expect(staticPage.locator("#intelligent-invoice-processing").getByText("My contribution", { exact: true })).toBeVisible();
+  await expect(staticPage.locator("#intelligent-invoice-processing").getByText("My part", { exact: true })).toBeVisible();
   await context.close();
   await page.goto("/about#resume");
   await expect(page.getByRole("button", { name: "Print or save PDF" })).toBeVisible();

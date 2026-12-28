@@ -38,6 +38,13 @@ export function contact(profile) {
   </section>`;
 }
 
+const cardIcons = { Problem: "target", Question: "help", "My part": "user", Approach: "workflow", Idea: "bulb", Decision: "compass", Constraint: "layers", "Trade-off": "balance", "Turning point": "flag", Result: "check", Proof: "check", Lesson: "book", Limits: "shield" };
+
+/** A story told one idea per card. */
+export function storyCards(id, name, cards) {
+  return `<div class="story-cards"><div class="gallery" id="cards-${e(id)}" data-gallery role="region" aria-label="${e(name)} in ${cards.length} cards" tabindex="0">${cards.map(([kind, title, body]) => `<article class="card story-card" data-reveal>${icon(cardIcons[kind])}<p class="case-label">${e(kind)}</p><h4>${e(title)}</h4><p>${e(body)}</p></article>`).join("")}</div>${galleryControls(`cards-${id}`, `card about ${name}`)}</div>`;
+}
+
 export function galleryControls(id, label) {
   return `<div class="gallery-controls" data-gallery-controls="${id}"><button type="button" data-step="-1" aria-label="Previous ${e(label)}">${icon("back")}</button><button type="button" data-step="1" aria-label="Next ${e(label)}">${icon("next")}</button></div>`;
 }

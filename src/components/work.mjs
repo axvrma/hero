@@ -1,26 +1,21 @@
 import { hackathonEntry } from "./hackathons.mjs";
 import { icon, projectIcons } from "./icons.mjs";
 import { deployedProjects } from "../../content/deployments.mjs";
-import { motivations } from "../../content/editorial.mjs";
+import { caseCards } from "../../content/case-cards.mjs";
 import { prototype, relatedCases } from "../../content/personal-folio.mjs";
 import { cleanLegacy, escape as e, safeUrl } from "../../scripts/lib/content.mjs";
 import { branches, components, phone, shots } from "./art.mjs";
 import { demo } from "./demos.mjs";
 import { caseMetrics } from "./homepage.mjs";
 import { photography } from "./photography.mjs";
-import { checkList, contact, disclosure, external, heading, outline, projectImage } from "./ui.mjs";
-
-const extras = [["context", "Context"], ["team", "Team"], ["constraints", "Constraints"], ["approach", "Approach"], ["decisions", "Decisions"], ["tradeoffs", "Trade-offs"], ["lesson", "What I learned"]];
+import { contact, disclosure, external, heading, outline, projectImage, storyCards } from "./ui.mjs";
 
 export function enterpriseEntry(item, content) {
-  const related = relatedCases[item.id] ?? [];
-  const title = `<span class="case-heading"><span class="case-label">${e(item.organization)}</span><h3>${e(item.title)}</h3><span class="case-summary">${e(item.summary)}</span></span>`;
-  return `<article class="enterprise-entry" data-reveal id="${e(item.id)}" tabindex="-1">
-    ${disclosure(`details-${item.id}`, title, `
-      ${caseMetrics(content.metrics, item.id, ...related)}
-      ${outline([["Problem", item.problem], ["My contribution", item.role], ["Team outcome", item.outcome], ...extras.map(([key, label]) => [label, item[key]])])}
-      ${related.length ? `<div class="actions">${related.map((id) => `<a class="link" href="#${id}">${e(content.enterprise.find((entry) => entry.id === id).title)}</a>`).join("")}</div>` : ""}
-      ${item.example ? demo(item.example) : ""}`)}
+  return `<article class="enterprise-entry" id="${e(item.id)}" tabindex="-1">
+    <header data-reveal><p class="case-label">${e(item.organization)}</p><h3>${e(item.title)}</h3></header>
+    ${caseMetrics(content.metrics, item.id, ...(relatedCases[item.id] ?? []))}
+    ${storyCards(item.id, item.title, caseCards[item.id])}
+    ${item.example ? demo(item.example) : ""}
   </article>`;
 }
 
@@ -30,17 +25,15 @@ const art = {
 };
 
 function productEntry(item) {
-  const { id, name, tagline, category, description, live, liveLabel, source, sections, architecture, features, stack, limitations, evidence } = item;
+  const { id, name, tagline, live, liveLabel, source, stack, limitations, evidence } = item;
   const aliases = item.legacy.filter((alias) => alias !== id).map((alias) => `<span class="anchor" id="${e(alias)}"></span>`).join("");
   return `<article class="bento-tile product-entry bento-${e(id)}" data-scene="view" id="${e(id)}" tabindex="-1">${aliases}
     <header class="title" data-reveal><h3 class="title-name">${e(name)}</h3><p class="product-tagline">${e(tagline)}</p></header>
     <div class="actions" data-reveal>${external(live, liveLabel || "Open", "pill pill-small", name)}${item.website ? external(item.website, "Product website", "link", name) : ""}${external(source, "Source code", "link", name)}</div>
     <div class="bento-art">${art[id]()}</div>
     ${disclosure(`details-${id}`, `<span>The story<span class="sr-only"> of ${e(name)}</span></span>`, `
-      <p>${e(description)}</p><p>${e(motivations[id].story)}</p>
-      ${outline([...sections.map(({ title, body }) => [title, body]), ["Architecture", architecture.join(" · ")], ["Built with", stack.join(" · ")], ["Scope and evidence", limitations]])}
-      ${checkList(features)}
-      <p class="case-label">${e(category)}</p>
+      ${storyCards(id, name, caseCards[id])}
+      <p class="fine">Built with ${e(stack.join(", "))}. ${e(limitations)}</p>
       <div class="actions">${evidence.map((url, i) => external(url, "Repository evidence", "link", `${name} ${i + 1}`)).join("")}</div>`)}
   </article>`;
 }

@@ -10,7 +10,7 @@ Abhishek builds software for moving containers. So the hero is 32 containers spe
 
 - **Colour.** White, parchment `#f5f5f7` and black tiles. Blue is the only accent and means "you can press this": `#0066cc` on light, `#2997ff` for links on black. Product artwork brings its own colour. There is one palette and no theme switch; the tiles alternate instead.
 - **Type.** San Francisco in Safari, bundled Inter elsewhere. Weights 400 and 600. Headlines use tight leading and tracking.
-- **Copy.** A name, a headline and at most one line per tile. Detail belongs in a disclosure on Work or About.
+- **Copy.** A name, a headline and at most one line per tile. Case studies and product stories are horizontal carousels with one idea per card, written in `content/case-cards.mjs`; the fuller record stays in `enterprise.mjs` and `products.mjs`.
 - **Shape.** Tiles are square and touch. Cards use an 18px radius. Primary actions are pills. Controls are 44px circles.
 - **Depth.** One shadow, reserved for product imagery.
 - **Breakpoint.** 834px switches to the menu button and single-column tiles.

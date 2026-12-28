@@ -113,7 +113,7 @@ function followFragment() {
   }
   const target = id && document.getElementById(id);
   if (!target) return;
-  const article = target.closest(".enterprise-entry, .product-entry, .archive-entry");
+  const article = target.closest(".product-entry, .archive-entry");
   const story = article?.querySelector("details.disclosure");
   if (story) story.open = true;
   if (article) requestAnimationFrame(() => article.scrollIntoView({ behavior: "instant" }));

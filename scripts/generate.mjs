@@ -6,7 +6,8 @@ import { escape as e, resolveOrigin, safeUrl } from "./lib/content.mjs";
 import { analyticsTag } from "./lib/analytics.mjs";
 import * as site from "../src/components/site.mjs";
 import { recognition, testimonials } from "../content/personal-folio.mjs";
-import { career, motivations, principles } from "../content/editorial.mjs";
+import { caseCards } from "../content/case-cards.mjs";
+import { career, principles } from "../content/editorial.mjs";
 import { enterpriseCases } from "../content/enterprise.mjs";
 import { editorialAssets, impactMetrics } from "../content/publication.mjs";
 import { availableAssets, publishedMetrics, validateEditorial } from "./lib/publication.mjs";
@@ -25,8 +26,8 @@ content.recognition = recognition.map(({ achievement, hackathon, ...item }) => (
     hackathonProjects.find(({ id }) => id === hackathon)?.story,
 }));
 if (content.preview) content.recognition.push(...testimonials.map((item) => ({ ...item, sample: true })));
-for (const { id } of registry) {
-  if (!motivations[id]) throw Error(`Missing product motivation: ${id}`);
+for (const { id } of [...content.enterprise, ...registry]) {
+  if (!caseCards[id]?.length) throw Error(`Missing story cards: ${id}`);
 }
 const legacy = JSON.parse(
   await readFile("content/legacy-projects.json", "utf8"),
