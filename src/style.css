@@ -560,6 +560,11 @@ dialog::backdrop { background: #000000a6; }
   .scene-atlas .laptop { width: 100%; align-self: center; }
 }
 
+/* The narrowest phones: keep all four section links on one line. */
+@media (width < 360px) {
+  .sub-nav div { gap: 8px; letter-spacing: 0; }
+}
+
 /* Short windows: pinned stages must still fit everything they hold. */
 @media (height < 780px) {
   .stage .title h2 { font-size: clamp(28px, min(5.2vw, 7.4vh), 56px); }

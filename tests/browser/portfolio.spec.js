@@ -163,6 +163,8 @@ test("all nine viewports keep every page responsive with readable content and lo
           bodyFontLoaded: [...document.fonts].some(({ family, status }) => family === "Inter" && status === "loaded"),
         };
       }), `${route} at ${width}×${height}`).toEqual({ width, fontFailures: 0, bodyFontLoaded: true });
+      const spare = await page.locator(".sub-nav div").evaluateAll(([bar]) => (bar ? bar.clientWidth - bar.scrollWidth : 0));
+      expect(spare, `${route} section bar fits at ${width}px`).toBeGreaterThanOrEqual(0);
       const clipped = await page.locator(".card-copy, .chapter, .bento-tile, .disclosure-body, .resume-document").evaluateAll((nodes) =>
         nodes.filter((node) => node.scrollWidth > node.clientWidth + 1).map((node) => node.id || node.className));
       expect(clipped, `${route} clipped content at ${width}px`).toEqual([]);
