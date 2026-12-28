@@ -3,7 +3,7 @@ const arithmetic = `
     <label for="arithmetic-input">Expression</label>
     <input id="arithmetic-input" name="expression" type="text" value="(12 + 3) × 4" maxlength="160" spellcheck="false" aria-describedby="arithmetic-help">
     <p id="arithmetic-help">Use +, −, × and ÷, or type +, -, * and /. Press Enter to calculate.</p>
-    <div class="demo-actions"><button type="submit" class="button button-primary">Calculate</button><button type="reset" class="button button-outline">Clear</button></div>
+    <div class="demo-actions"><button type="submit" class="button">Calculate</button><button type="reset" class="button button-quiet">Clear</button></div>
     <output for="arithmetic-input" aria-live="polite"></output>
   </form>`;
 
@@ -12,7 +12,7 @@ const life = `
     <label for="life-date">Starting date</label>
     <input id="life-date" name="start" type="date" aria-describedby="life-help">
     <p id="life-help">Try any past date. Each total is measured from midnight in your time zone using fixed 24-hour days. Your date stays in this page.</p>
-    <div class="demo-actions"><button type="submit" class="button button-primary">Calculate elapsed time</button><button type="reset" class="button button-outline">Clear</button></div>
+    <div class="demo-actions"><button type="submit" class="button">Calculate elapsed time</button><button type="reset" class="button button-quiet">Clear</button></div>
     <p data-message role="status"></p>
     <dl class="elapsed-units" hidden>
       <div><dt>Days</dt><dd data-unit="days"></dd></div>

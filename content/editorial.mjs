@@ -36,10 +36,10 @@ export const growth = [
 ];
 
 export const workshop = [
-  { id: "lego", title: "LEGO", body: "I like taking a handful of repeatable parts and seeing how many different things they can become. The satisfaction is in figuring out what each piece makes possible." },
-  { id: "hardware", title: "Raspberry Pi and hardware", body: "A small computer gives me a reason to explore what happens between a program and the physical world." },
-  { id: "android", title: "Android custom ROMs", body: "Flashing ROMs gives me a way to question the defaults in the software I carry every day." },
-  { id: "homelab", title: "The homelab", body: "I started self-hosting because I wanted more control over my tools and data. Running services, local AI and developer tooling myself helps me understand what each one depends on." },
+  { id: "lego", title: "LEGO", body: "A handful of parts. Endless things to become." },
+  { id: "hardware", title: "Raspberry Pi", body: "Where a program meets the physical world." },
+  { id: "android", title: "Custom ROMs", body: "Questioning the defaults in my pocket." },
+  { id: "homelab", title: "The homelab", body: "My services. My data. My rules." },
 ];
 
 export const labExperiments = [

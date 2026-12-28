@@ -15,12 +15,13 @@
       "company": "DP World",
       "duration": "March 2022 – Present",
       "details": [
-        "Led the intelligent invoice processing initiative, helping the team deliver OCR extraction and real-time downstream posting under a strict deadline.",
-        "Spearheaded the end-to-end frontend development of the Workflow Management module, translating complex, legacy email-driven processes into a streamlined, system-led UI.",
-        "Engineered a custom, event-driven field highlighting engine capable of processing inputs across multiple Micro Frontends (MFEs) using a dynamic spotlight overlay.",
-        "Scaled and maintained the Unified Design System (UDS), engineering reusable UI components to enforce design consistency across agile teams.",
-        "Developed Runner Environment Manager, a Chrome extension automating environment switching to streamline developer workflows and enhance team efficiency.",
-        "Drove UI implementation for Cargoes Runner utilizing Angular and React to optimize rendering performance and overall system scalability."
+        "Led the Invoice Processing System from scratch with a team of 2: OCR extraction with real-time downstream posting, delivered to a strict deadline. Ran the timeline and senior stakeholder communication personally.",
+        "Built generic components on my own initiative that cut module onboarding from 2.5 days to 4 hours.",
+        "Owned frontend delivery of Workflow Management, turning email-driven shipment filing into guided, role-based tasks.",
+        "Designed an event-driven highlighting engine that spotlights fields across independently built micro-frontends.",
+        "Scaled the Unified Design System with reusable components that keep agile teams consistent.",
+        "Created Runner Environment Manager, a Chrome extension that switches developer environments automatically.",
+        "Delivered the Cargoes Runner interface in Angular and React, with a focus on rendering performance."
       ],
       "id": "dp-world",
       "progression": [
@@ -43,10 +44,10 @@
       "role": "Software Developer (SDE-1)",
       "duration": "December 2020 – March 2022",
       "details": [
-        "Architected and developed a core enterprise Intranet Portal from the ground up, establishing the initial frontend structure and improving internal operational efficiency.",
-        "Built a highly configurable, backend-controlled UI framework (Dynamic UI Automation) that bypassed traditional frontend cycles, empowering QA to configure business requirements directly.",
-        "Engineered high-traffic B2B modules for Airtel Business Care and Airtel Business Gateway, optimizing user flows for enterprise clients.",
-        "Developed secure data-fetching modules for a localized law enforcement integration portal, ensuring strict performance and data privacy standards."
+        "Built the enterprise intranet portal from the ground up, including its frontend foundation.",
+        "Helped develop Dynamic UI Automation, a configuration-driven form system that lets QA set up business requirements without waiting for a frontend release.",
+        "Engineered high-traffic B2B modules for Airtel Business Care and Airtel Business Gateway.",
+        "Built secure data access for a law enforcement integration portal with strict privacy requirements."
       ],
       "id": "airtel"
     },
@@ -55,7 +56,7 @@
       "role": "Frontend Developer",
       "duration": "March 2020 – November 2020",
       "details": [
-        "Delivered cross-platform client solutions for major brands (including Zaxby's) utilizing Angular, React, and Ionic, ensuring consistent UI delivery across web and mobile platforms."
+        "Delivered web and mobile apps for major brands, including Zaxby’s, in Angular, React and Ionic."
       ],
       "id": "iris"
     },
@@ -64,11 +65,11 @@
       "role": "Frontend Developer",
       "duration": "January 2018 – March 2020",
       "details": [
-        "Helped build and scale Nurtr’s product as it reached a global audience.",
-        "Spearheaded the migration of the core platform to a Progressive Web Application (PWA), implementing web performance optimization standards and advanced Angular concepts to maximize scalability.",
-        "Designed a modular component architecture to maintain high code readability, drastically minimizing technical debt during rapid platform scaling.",
-        "Collaborated cross-functionally to optimize the in-house CRM, introducing future-ready features that improved internal operational workflows.",
-        "Optimized legacy UI components across the core web application, significantly lowering page load times and enhancement iterations."
+        "Helped build and scale the product as it reached a global audience.",
+        "Migrated the core platform to a Progressive Web App.",
+        "Designed a modular component architecture that kept the codebase readable through rapid growth.",
+        "Reworked legacy interface components to load faster and take fewer iterations to change.",
+        "Partnered across functions to improve the in-house CRM and the daily work around it."
       ],
       "id": "nurtr"
     },
@@ -144,23 +145,23 @@
   "achievements": [
     {
       "title": "Kudos Award (DP World, 2023)",
-      "description": "Awarded for outstanding innovation and smart implementation of common components."
+      "description": "For building generic components on my own initiative, which cut module onboarding from 2.5 days to 4 hours."
     },
     {
       "title": "Kudos Award (DP World, 2026)",
-      "description": ""
+      "description": "For leading the Invoice Processing System, built from scratch with a team of 2, and managing its deadlines and senior stakeholder communication myself."
     },
     {
       "title": "Star Performer (Airtel International, 2021)",
-      "description": "Recognized for consistently delivering exceptional and impactful work."
+      "description": "For consistently delivering exceptional, high-impact work."
     },
     {
       "title": "First Position (MLH Hackathon, 2020)",
-      "description": "Won by developing a Real-Time Certificate Generator, highlighting proficiency in innovative execution."
+      "description": "Won with a real-time certificate generator."
     },
     {
       "title": "Appreciation Letter (Google, 2018)",
-      "description": "Received recognition as an early developer for Google Assistant apps, demonstrating innovation and early adoption."
+      "description": "Recognized as an early developer of Google Assistant apps."
     }
   ]
 }

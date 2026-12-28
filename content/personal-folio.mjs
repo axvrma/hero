@@ -1,69 +1,67 @@
 /**
- * Homepage editorial content. Existing records supply the profile, career, education,
- * independent projects, evidence, and publication status.
+ * Homepage copy. One idea per screen: a headline, a line, a picture.
+ * Existing records supply the profile, career, projects and publication status.
  */
+export const hero = {
+  headline: ["I build what", "isn’t there yet."],
+  line: "A new field and a blank page. My favorite place to start.",
+};
+
+/** Fields with real work behind them, linked beneath the hero. */
+export const fields = [
+  { label: "Ideas", name: "Hackathons", href: "#hackathons" },
+  { label: "3D worlds", name: "Envision", href: "/work#envision" },
+  { label: "Automation", name: "Invoice processing", href: "/work#intelligent-invoice-processing" },
+  { label: "Performance", name: "Auditbench", href: "/work#auditbench" },
+  { label: "Media", name: "Vibes", href: "/work#vibes" },
+  { label: "Interfaces", name: "Luminescent", href: "/work#luminescent" },
+];
+
+export const cases = [
+  { id: "intelligent-invoice-processing", field: "Logistics", place: "DP World", title: "Invoices that enter themselves.", line: "I led the team that automated invoice extraction and posting.", plot: "sort" },
+  { id: "configuration-driven-ui", field: "Telecom", place: "Airtel Africa", title: "One app. A different form for every region.", plot: "terrain" },
+  { id: "bridging-design-and-engineering", field: "Startup", place: "Nurtr", title: "Where design met engineering.", plot: "braid" },
+];
+
+export const hackathon = {
+  title: "8 hours. Top 8.",
+  name: "Paytm Hackathon",
+  line: "Business Shield, a decision-support prototype for small merchants.",
+  figures: [["8", "Hours to build"], ["Top 8", "Finish"], ["≈450", "Projects"]],
+};
+
 export const introduction = {
-  availability: "Open to meaningful opportunities",
-  headline: ["Engineering complex systems.", "Building useful products."],
-  summary: "I build enterprise systems, thoughtful interfaces and independent products — bringing clarity to complex workflows and exploring practical AI.",
   about: [
-    "I’ve always been curious about how things work. That curiosity took me from designing digital experiences to building products and engineering enterprise systems.",
-    "Today I’m a Senior Software Engineer at DP World, working on software for logistics operations. Outside work, I build independent products, experiment with self-hosted infrastructure, and explore practical AI.",
-    "My postgraduate certification in AI and Machine Learning at IIT Guwahati helped me bring that curiosity to a new set of engineering problems.",
+    "I’ve always wanted to know how things work. That took me from visual design, to building products, to engineering enterprise software at DP World.",
+    "After hours I build independent products, run a homelab and explore practical AI.",
   ],
 };
 
-export const featured = [
-  {
-    id: "intelligent-invoice-processing", organization: "DP World", category: "Enterprise engineering",
-    title: "Turning complex logistics operations into simpler workflows",
-    summary: "I led frontend work on guided shipment workflows and helped the team automate key steps in invoice processing.",
-    points: ["Automated invoice handoffs", "Built guided shipment workflows", "Connected micro-frontends"],
-    problem: "Manual handoffs made logistics workflows harder to coordinate.",
-    contribution: "Led invoice processing delivery and owned frontend work on guided shipment workflows.",
-    outcome: "The team automated extraction and downstream posting, reducing manual effort.",
-    art: "invoice", related: ["dynamic-shipment-workflows", "micro-frontend-communication"],
-  },
-  {
-    id: "bridging-design-and-engineering", organization: "Nurtr", category: "Startup engineering",
-    title: "Helping a startup grow through product engineering",
-    summary: "I helped Nurtr reach a global audience through its PWA, reusable Angular components and performance work.",
-    problem: "A growing product needed a shared language between design and engineering.",
-    contribution: "Connected design intent with engineering constraints; contributed to the PWA, reusable components and performance.",
-    outcome: "The team made more collaborative product decisions as Nurtr reached a global audience.",
-    art: "nurtr",
-  },
-  {
-    id: "boxbay-ai", live: "https://boxbay-ai.axvrma.com", organization: "BoxBay AI", category: "Independent prototype",
-    title: "Making container storage smarter with artificial intelligence",
-    summary: "A prototype that explores how predictive placement could reduce container reshuffles in a simulated yard.",
-    problem: "Container placement today affects the work needed for retrieval tomorrow.",
-    contribution: "I prototyped placement and restacking decisions based on anticipated retrieval order and seasonal demand.",
-    outcome: "The simulation compares retrieval efficiency under different placement rules. The demonstration was framed around Jebel Ali port. Results describe a model yard and hypothetical moves.",
-    art: "boxbay",
-  },
-  {
-    id: "hackathons", organization: "Hackathons", category: "Rapid prototyping",
-    title: "Building meaningful products under pressure",
-    summary: "First place at Microsoft GitTogether and Major League Hacking, and a Paytm finalist with a prototype built in eight hours.",
-    points: ["Microsoft GitTogether · First place", "Paytm · Top 8 of about 450", "Major League Hacking · First place"],
-    problem: "Turn an unfamiliar problem into a working product under a tight deadline.",
-    contribution: "Built rapid prototypes across Microsoft GitTogether, Paytm and Major League Hacking events.",
-    outcome: "First place at Microsoft GitTogether and MLH; a finalist at Paytm.",
-    art: "hackathons",
-  },
-];
+export const relatedCases = {
+  "intelligent-invoice-processing": ["dynamic-shipment-workflows", "micro-frontend-communication"],
+};
 
-export const capabilities = [
-  { id: "product", title: "Product Engineering", description: "Taking ideas from initial concepts to functional, usable products." },
-  { id: "architecture", title: "System Architecture", description: "Designing maintainable systems that balance complexity, reliability and performance." },
-  { id: "frontend", title: "Frontend Engineering", description: "Building scalable and intuitive digital experiences using Angular, React and TypeScript." },
-  { id: "ai", title: "Artificial Intelligence", description: "Exploring practical AI/ML applications for engineering and business problems." },
-];
+export const prototype = {
+  id: "boxbay-ai", live: "https://boxbay-ai.axvrma.com", name: "BoxBay AI", category: "Independent prototype",
+  tagline: "The right container. Already on top.",
+  summary: "A 3D yard that predicts pickups and picks the slot.",
+  note: "Simulated yard. Synthetic data and hypothetical moves.",
+  contribution: "I prototyped placement and restacking decisions based on anticipated retrieval order and seasonal demand.",
+  outcome: "The simulation compares retrieval efficiency under different placement rules. The demonstration was framed around Jebel Ali port. Results describe a model yard and hypothetical moves.",
+};
+
+/** The top of the résumé. Every figure is owner-supplied or counted from the site. */
+export const resume = {
+  headline: "I turn manual, messy work into software people rely on.",
+  summary: "Senior engineer at home with the architecture, the interface and the room. I take products from a blank page to production across enterprise platforms, AI-assisted automation and design systems, and lead the people and deadlines along the way.",
+  facts: [["8+ years", "Building software"], ["2.5 days to 4 hours", "Module onboarding, DP World"], ["12 live", "Projects of my own"]],
+  products: ["atlas", "envision", "servio", "luminescent"],
+};
 
 export const skills = [
-  "Angular", "React", "TypeScript", "Node.js", "Python", "AI/ML", "Micro Frontends",
-  "Docker", "Design Systems", "Web Performance", "System Design", "Developer Experience",
+  ["Interface", ["Angular", "React", "TypeScript", "JavaScript", "Redux", "HTML", "CSS"]],
+  ["Architecture", ["Micro-frontends", "Design systems", "Configuration-driven UI", "System design", "Web performance"]],
+  ["Platform and AI", ["Node.js", "Python", "Docker", "AI/ML", "Developer experience"]],
 ];
 
 export const articles = [
@@ -96,23 +94,17 @@ export const articles = [
   },
 ];
 
-export const faq = [
-  { question: "Are you open to full-time opportunities?", answer: "I’m open to discussing meaningful engineering, technical leadership and product-building opportunities." },
-  { question: "What kind of problems do you enjoy solving?", answer: "Complex problems involving scalable interfaces, architecture, automation and practical applications of AI." },
-  { question: "Do you collaborate on independent projects?", answer: "Yes. I enjoy experimenting with interesting ideas and building useful products with curious people." },
-  { question: "How can I get in touch?", answer: "Connect with me through LinkedIn or email. I’m always happy to discuss interesting engineering challenges." },
-];
-
+// Shown newest first. Same-year entries keep the order used here.
 export const recognition = [
-  { title: "Kudos Award", issuer: "DP World · 2023", achievement: 0, image: "dp-world-kudos-2023" },
-  { title: "Kudos Award", issuer: "DP World · 2026", achievement: 1 },
-  { title: "Star Performer", issuer: "Airtel Africa · 2021", achievement: 2 },
-  { title: "First place", issuer: "Microsoft GitTogether", hackathon: "excuse-generator-3000" },
-  { title: "Finalist", issuer: "Paytm Hackathon", hackathon: "paytm-hackathon", image: "paytm-hackathon-photo" },
-  { title: "Developer recognition", issuer: "Google Assistant · 2018", achievement: 4, image: "google-assistant-2018" },
-  { title: "Rank 544", issuer: "TCS CodeVita · Season 5", body: "Placed 544th in the fifth season of the CodeVita programming competition." },
-  { title: "First place", issuer: "Major League Hacking · 2020", achievement: 3 },
-];
+  { year: 2026, title: "Kudos Award", issuer: "DP World", achievement: 1, line: "Led invoice processing from scratch." },
+  { year: 2026, title: "Finalist", issuer: "Paytm Hackathon", hackathon: "paytm-hackathon", image: "paytm-hackathon-photo" },
+  { year: 2024, title: "First place", issuer: "Microsoft GitTogether", hackathon: "excuse-generator-3000" },
+  { year: 2023, title: "Kudos Award", issuer: "DP World", achievement: 0, image: "dp-world-kudos-2023", line: "Module onboarding, 2.5 days to 4 hours." },
+  { year: 2021, title: "Star Performer", issuer: "Airtel Africa", achievement: 2 },
+  { year: 2020, title: "First place", issuer: "Major League Hacking", achievement: 3 },
+  { year: 2018, title: "Developer recognition", issuer: "Google Assistant", achievement: 4, image: "google-assistant-2018" },
+  { year: 2017, title: "Rank 544", issuer: "TCS CodeVita · Season 5", body: "Placed 544th in the fifth season of the CodeVita programming competition." },
+].sort((a, b) => b.year - a.year);
 
 export const testimonials = [
   { title: "Sample teammate", issuer: "Illustrative testimonial", body: "Abhishek helped us turn a messy workflow into something the whole team could discuss. A small prototype gave engineering and operations a chance to agree on the handoffs before we built them." },

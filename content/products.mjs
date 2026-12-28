@@ -110,7 +110,7 @@ export const products = [
     description:
       "Explore a procedural 3D object library through voice and text, then take supported experiences into camera AR.",
     live: "https://envision.axvrma.com",
-    source: "https://github.com/axvrma/vox-ar",
+    source: "https://github.com/axvrma/envision",
     stack: ["React", "Three.js", "WebXR", "TypeScript"],
     features: [
       "Ten procedural objects with supported text commands",
@@ -208,7 +208,7 @@ export const products = [
     description:
       "Visual branch planning and Azure DevOps pull requests, inside VS Code. See integration evidence before preparing the next change.",
     live: "https://prism.axvrma.com",
-    source: "https://github.com/axvrma/azure-devops-pr-helper",
+    source: "https://github.com/axvrma/prism",
     stack: ["TypeScript", "VS Code API", "React", "Azure DevOps"],
     features: [
       "Branch Flow graph with explicit integration evidence",

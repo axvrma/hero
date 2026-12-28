@@ -20,10 +20,10 @@ test("flagships retain editorial order, required live URLs and original reposito
     assert.ok(p.architecture.length);
     assert.ok(p.evidence.length);
   }
-  assert.equal(products[2].source, "https://github.com/axvrma/vox-ar");
+  assert.equal(products[2].source, "https://github.com/axvrma/envision");
   assert.equal(
     products[4].source,
-    "https://github.com/axvrma/azure-devops-pr-helper",
+    "https://github.com/axvrma/prism",
   );
 });
 test("text, external URLs and archived HTML resist content injection", () => {
@@ -90,7 +90,13 @@ test("public recognition and hackathon labels carry no internal review notes or 
   const published = JSON.stringify([JSON.parse(snapshot).achievements, recognition]);
   assert.doesNotMatch(published, /owner-reported|pending|supplied by/i);
   for (const project of hackathonProjects) {
-    const label = hackathonEntry(project).match(/class="case-label">([^<]*)</)[1].split(" · ");
+    const label = hackathonEntry(project).match(/class="eyebrow">([^<]*)</)[1].split(" · ");
     assert.equal(new Set(label).size, label.length, project.id);
   }
+});
+
+test("recognition is dated and listed newest first", () => {
+  const years = recognition.map(({ year }) => year);
+  assert.ok(years.every(Number.isInteger));
+  assert.deepEqual(years, [...years].sort((a, b) => b - a));
 });

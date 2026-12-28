@@ -15,10 +15,10 @@ function createPhotoViewer() {
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "Close image";
-  close.className = "button button-outline";
+  close.className = "button";
   const original = document.createElement("a");
   original.textContent = "Open full-size image";
-  original.className = "text-link";
+  original.className = "link";
   original.target = "_blank";
   original.rel = "noopener noreferrer";
   actions.append(close, original);

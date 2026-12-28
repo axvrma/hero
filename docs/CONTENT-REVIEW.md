@@ -7,7 +7,7 @@
 - [x] Verify the Post Graduate Certification Programme in Artificial Intelligence and Machine Learning from the supplied certificate. Electronics & ICT Academy, Indian Institute of Technology Guwahati conducted it jointly with Emeritus. Specialisations are Explainable AI (XAI) and Cybersecurity. The programme ran from 26 June 2025 to 20 May 2026, with official completion on 6 July 2026.
 - [x] Release the employer ticker with the five company logos at the owner’s request. [Asset provenance](ASSETS.md)
 - [ ] Obtain consent from the other identifiable participant and DP World’s publication clearance for the supplied 2023 photograph. The owner’s approval covers intended usage from his side.
-- [ ] Document the owner-reported DP World Kudos Award in 2026 and verify the citation. It is published as a title and year only until a citation is supplied. The 2023 recognition and photograph remain tied to 2023. Any link between the 2023 award and the invoice initiative requires separate confirmation.
+- [ ] Verify the citation for the 2026 DP World Kudos Award. On 28 December 2026 the owner stated it was for leading the Invoice Processing System, built from scratch with a team of 2, including deadlines and senior stakeholder communication, and that wording is published. The 2023 recognition and photograph remain tied to 2023. On 28 December 2026 the owner confirmed the 2023 award was for self-initiated generic components, not the invoice initiative, and supplied the onboarding figure (2.5 days to 4 hours) for publication here. The same day the owner dated GitTogether to 2024, the Paytm Hackathon to 2026 and CodeVita Season 5 to 2017.
 - [ ] Review optional DP World office and Paytm event photographs when supplied. Existing hackathon project images remain in use.
 
 ## Business outcomes
@@ -35,4 +35,3 @@ The exact pending figures are recorded in the ignored local file `.asset-inbox/a
 - [ ] Confirm the disclosure scope for the owner-reported DP World annual-savings estimate, micro-frontend performance percentage and Nurtr sales milestone before adding exact figures to the published metric registry. The cards describe contribution and company or team outcomes using the cleared qualitative material.
 - [ ] Review the BoxBay AI narrative, including the owner-supplied Jebel Ali demonstration context. The work chapter identifies it as a prototype and describes modeled rather than observed outcomes.
 - [ ] Review the owner-supplied CodeVita rank and supporting evidence for the 2026 Kudos Award. Their source status is recorded here, not on the public pages.
-- [ ] Supply a licensed Pockota Medium WOFF2 if available for use on the site and its review domain. [Font audit](reference-design-audit.md)
