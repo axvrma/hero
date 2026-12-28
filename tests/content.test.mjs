@@ -20,10 +20,10 @@ test("flagships retain editorial order, required live URLs and original reposito
     assert.ok(p.architecture.length);
     assert.ok(p.evidence.length);
   }
-  assert.equal(products[2].source, "https://github.com/axvrma/vox-ar");
+  assert.equal(products[2].source, "https://github.com/axvrma/envision");
   assert.equal(
     products[4].source,
-    "https://github.com/axvrma/azure-devops-pr-helper",
+    "https://github.com/axvrma/prism",
   );
 });
 test("text, external URLs and archived HTML resist content injection", () => {
