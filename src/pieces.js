@@ -298,7 +298,8 @@ export function createPieces(canvas, { animated, colors, onChange }) {
 
   function tick(now) {
     frame = null;
-    const delta = Math.min(.05, (now - last) / 1000 || 0);
+    // Keep real time even at a few frames a second, so objects stay in step with the field's red tick.
+    const delta = last ? Math.min(.5, (now - last) / 1000) : 0;
     last = now;
     const follow = 1 - Math.exp(-delta * 9);
     if (animated) {
