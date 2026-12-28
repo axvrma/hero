@@ -36,7 +36,7 @@ function hero({ profile }) {
         <p class="hero-name">${e(profile.name)}</p>
         <h1>${heroCopy.headline.map((line) => `<span>${e(line)}</span>`).join(" ")}</h1>
         <p class="hero-role">${e(profile.role)} at DP World</p>
-        <div class="actions"><a class="pill" href="#work">See the work</a><a class="pill pill-ghost" href="/about#resume">Résumé</a></div>
+        <div class="actions"><a class="pill" href="#work">See the work</a><a class="pill" href="/about#resume">Résumé</a></div>
       </div>
       ${heroCopy.captions.map((caption, index) => `<p class="hero-caption hero-caption-${index + 1}">${e(caption)}</p>`).join("")}
     </div>
@@ -61,7 +61,7 @@ function invoiceScene(content) {
 
 function productTitle(product) {
   return `${heading(product.tagline, { name: product.name, id: `${product.id}-title` })}
-    <div class="actions" data-reveal>${external(product.website || product.live, "Open", "pill", product.name)}<a class="pill pill-ghost" href="/work#${e(product.id)}" aria-label="How I built it: ${e(product.name)}">How I built it</a></div>`;
+    <div class="actions" data-reveal>${external(product.website || product.live, "Open", "pill", product.name)}<a class="pill" href="/work#${e(product.id)}" aria-label="How I built it: ${e(product.name)}">How I built it</a></div>`;
 }
 
 function bento(product, art) {
@@ -74,7 +74,7 @@ function showcase(products) {
   <section class="scene scene-vibes" data-scene="pin" aria-labelledby="vibes-title"><div class="stage"><div class="vibes-copy">${productTitle(byId.vibes)}</div>${phone()}</div></section>
   <section class="tile tile-parchment scene-boxbay" id="playground" data-scene="view" aria-labelledby="boxbay-title">
     ${heading(prototype.tagline, { name: prototype.name, line: prototype.summary, id: "boxbay-title" })}
-    <div class="actions" data-reveal>${external(prototype.live, "Try the simulation", "pill", prototype.name)}<a class="pill pill-ghost" href="/work#${prototype.id}" aria-label="How I built it: ${e(prototype.name)}">How I built it</a></div>
+    <div class="actions" data-reveal>${external(prototype.live, "Try the simulation", "pill", prototype.name)}<a class="pill" href="/work#${prototype.id}" aria-label="How I built it: ${e(prototype.name)}">How I built it</a></div>
     <figure class="boxbay-shot">${projectImage(shots.boxbay)}<figcaption class="fine">${e(prototype.note)}</figcaption></figure>
   </section>
   <section class="scene scene-envision tile-black" data-scene="pin" aria-labelledby="envision-title"><div class="stage">

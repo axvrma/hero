@@ -1,19 +1,20 @@
 # Portfolio design system
 
-A product-page language: full-width tiles, very large type, one idea per screen, and motion tied to scrolling. It follows the Apple analysis in [awesome-design-md](https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/apple/DESIGN.md) without using Apple's logo, product imagery or fonts. Everything lives in `src/style.css`.
+An alternative to the light product-page design, following the xAI analysis supplied by the owner: one near-black canvas, very large type at a single weight, monospaced labels and outlined pills. It uses no xAI logo, artwork or proprietary font. Everything lives in `src/style.css`.
 
 ## The idea
 
-Abhishek builds software for moving containers. So the hero is 32 containers spelling "av.", which scatter and restack as you scroll. The blue one is always the full stop, and always lands last.
+A port on the night shift. 32 charcoal containers spell "av.", scatter and restack over faint yard markings. The full stop is the only orange one, and always lands last.
 
 ## Rules
 
-- **Colour.** White, parchment `#f5f5f7` and black tiles. Blue is the only accent and means "you can press this": `#0066cc` on light, `#2997ff` for links on black. Product artwork brings its own colour. There is one palette and no theme switch; the tiles alternate instead.
-- **Type.** San Francisco in Safari, bundled Inter elsewhere. Weights 400 and 600. Headlines use tight leading and tracking.
-- **Copy.** A name, a headline and at most one line per tile. Case studies and product stories are horizontal carousels with one idea per card, written in `content/case-cards.mjs`; the fuller record stays in `enterprise.mjs` and `products.mjs`.
-- **Shape.** Tiles are square and touch. Cards use an 18px radius. Primary actions are pills. Controls are 44px circles.
-- **Depth.** One shadow, reserved for product imagery.
-- **Breakpoint.** 834px switches to the menu button and single-column tiles.
+- **Colour.** `#0a0a0a` canvas and `#191919` cards, with no light mode. Orange, violet and pale blue appear in illustrations only, never as a signal to press. Muted text is `#8f9399`, slightly lighter than the reference, so it stays readable on cards.
+- **Type.** Inter 400 for everything, with tight tracking at display sizes. Geist Mono in capitals for labels. Nothing is bold.
+- **Copy.** A label, a headline and at most one line per band. Case studies and product stories are horizontal carousels with one idea per card, written in `content/case-cards.mjs`; the fuller record stays in `enterprise.mjs` and `products.mjs`.
+- **Shape.** Actions are outlined pills. "Say hello" is the only filled one. Cards use an 8px radius.
+- **Depth.** Hairlines, no shadows. Portrait and workshop photographs are black and white; product screenshots keep their colour.
+- **Layout.** Left-aligned on a 1200px column. Pinned scenes set words beside the work from 1000px.
+- **Breakpoint.** 834px switches to the menu button and single-column cards.
 
 ## Motion
 

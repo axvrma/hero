@@ -219,7 +219,7 @@ test("native no-script content, real certificate and résumé remain usable", as
   const staticPage = await context.newPage();
   await staticPage.goto("/");
   await expect(staticPage.locator(".yard-still").first()).toBeAttached();
-  await expect(staticPage.locator(".statement [data-word]").first()).toHaveCSS("color", "rgb(29, 29, 31)");
+  await expect(staticPage.locator(".statement [data-word]").first()).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(staticPage.locator(".ledger .posted")).toHaveCSS("opacity", "1");
   await staticPage.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Work" }).click();
   await expect(staticPage.locator("#intelligent-invoice-processing").getByText("My part", { exact: true })).toBeVisible();

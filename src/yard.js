@@ -22,6 +22,14 @@ float line(float distance, float width) {
   return 1.0 - smoothstep(width, width + blur, abs(distance));
 }
 void main() {
+  if (shadow < 0.0) {
+    // Yard floor: slot markings that line up with the finished stack, fading into the dark.
+    vec2 slot = abs(fract(local.xz / vec2(1.02, 2.28) + .5) - .5) * vec2(1.02, 2.28);
+    vec2 blur = fwidth(local.xz) * 1.3;
+    vec2 mark = 1.0 - smoothstep(vec2(.004), vec2(.004) + blur, slot);
+    result = vec4(1.0, 1.0, 1.0, .2 * max(mark.x, mark.y) * (1.0 - smoothstep(3.0, 13.0, length(local.xz))));
+    return;
+  }
   if (shadow > 0.0) {
     vec2 q = abs(local.xz) - (size.xz * .5 - .85);
     float d = length(max(q, 0.0));
@@ -61,7 +69,7 @@ void main() {
   float sky = .5 + .5 * n.y;
   float highlight = pow(max(dot(n, normalize(key + view)), 0.0), 42.0);
   float grounded = mix(.74, 1.0, smoothstep(0.0, 1.6, world.y));
-  vec3 lit = color * shade * (.2 + .26 * sky + .82 * diffuse + .2 * fill) * grounded + highlight * .13;
+  vec3 lit = color * shade * (.2 + .26 * sky + .82 * diffuse + .2 * fill) * grounded + highlight * .13 + frame * vec3(.075);
   result = vec4(pow(lit, vec3(1.0 / 2.2)), 1.0);
 }`;
 
@@ -70,7 +78,7 @@ const LETTERS = [
   "10001010001", "10001001010", "10001000100",
 ];
 const SIZE = [.96, .98, 2.2];
-const PAINT = ["#c8452c", "#e3a233", "#1d7c79", "#f0f0f2", "#c8452c", "#3c4149", "#e3a233", "#7fa9a3"];
+const PAINT = ["#2b2e33", "#3d4148", "#1f2226", "#555a62", "#2b2e33", "#dadbdf", "#33373d", "#1f2226"];
 const linear = (hex) => [1, 3, 5].map((at) => (parseInt(hex.slice(at, at + 2), 16) / 255) ** 2.2);
 const clamp = (value) => Math.min(1, Math.max(0, value));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -82,7 +90,7 @@ function containers() {
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const cells = LETTERS.flatMap((row, y) => [...row].flatMap((on, x) => (on === "1" ? [[x, 6 - y]] : [])));
   cells.push([12, 0]);
-  // The blue full stop always takes the last slot, on the top front corner.
+  // The orange full stop always takes the last slot, on the top front corner.
   const slots = cells.slice(0, -1).map((_, index) => index).sort(() => random() - .5);
   slots.sort((a, b) => Math.floor(a / 8) - Math.floor(b / 8));
   const order = cells.slice(0, -1).map((_, index) => index).sort(() => random() - .5);
@@ -93,7 +101,7 @@ function containers() {
     const radius = 3.2 + random() * 4.4;
     return {
       last, slot,
-      color: linear(last ? "#0071e3" : PAINT[Math.floor(random() * PAINT.length)]),
+      color: linear(last ? "#ff7a17" : PAINT[Math.floor(random() * PAINT.length)]),
       delay: random(),
       letter: [x - 6, y * 1.01 + .49, 0],
       loose: [Math.cos(angle) * radius, 4.2 + (random() - .5) * 8, Math.sin(angle) * radius * .7],
@@ -226,7 +234,7 @@ export function createYard(canvas, { animated }) {
     const halfHeight = mix(3.6, 3.3, stacked) / band;
     const halfWidth = mix(7.7, 3.9, stacked) / .94;
     const distance = Math.max(halfHeight, halfWidth / aspect) / TAN + 2;
-    const lift = mix(aspect < .8 ? -.46 : -.4, -.2, stacked);
+    const lift = mix(aspect < .8 ? .3 : .34, .2, stacked);
     const yaw = mix(-.36, .74, ease(clamp(shown / .95))) + Math.sin(clock * .4) * .045 + pointer.smoothX * .16;
     const pitch = mix(.13, .4, stacked) + pointer.smoothY * .05;
     const { eye, matrix } = camera(yaw, pitch, distance, [0, mix(3.5, 1.9, stacked), 0], aspect, lift);
@@ -237,9 +245,13 @@ export function createYard(canvas, { animated }) {
     gl.uniform3fv(at.eye, eye);
     const placed = boxes.map(place);
     gl.depthMask(false);
+    gl.uniformMatrix3fv(at.rotation, false, upright);
+    gl.uniform1f(at.shadow, -1);
+    gl.uniform3f(at.offset, 0, -.03, 0);
+    gl.uniform3f(at.size, 28, .001, 28);
+    gl.drawArrays(gl.TRIANGLES, 12, 6);
     for (const { position } of placed) {
-      gl.uniform1f(at.shadow, .2 * Math.exp(-Math.max(0, position[1] - .49) * .5));
-      gl.uniformMatrix3fv(at.rotation, false, upright);
+      gl.uniform1f(at.shadow, .8 * Math.exp(-Math.max(0, position[1] - .49) * .5));
       gl.uniform3f(at.offset, position[0], -.02, position[2]);
       gl.uniform3f(at.size, SIZE[0] + 1.7, .001, SIZE[2] + 1.7);
       // The cube's upward face alone: axis 1, positive sign.

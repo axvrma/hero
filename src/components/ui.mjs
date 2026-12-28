@@ -34,7 +34,7 @@ export function disclosure(id, summary, body, className = "") {
 export function contact(profile) {
   return `<section class="tile tile-light contact" id="contact" aria-labelledby="contact-title">
     <header class="title" data-reveal><h2 id="contact-title">Let’s build something.</h2><p class="title-line">Open to meaningful opportunities.</p></header>
-    <div class="actions" data-reveal>${external(`mailto:${profile.email}`, "Say hello", "pill")}${external(profile.linkedin, "LinkedIn", "pill pill-ghost")}</div>
+    <div class="actions" data-reveal>${external(`mailto:${profile.email}`, "Say hello", "pill pill-solid")}${external(profile.linkedin, "LinkedIn", "pill")}</div>
   </section>`;
 }
 

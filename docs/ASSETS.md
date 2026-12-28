@@ -7,6 +7,6 @@ Approved editorial files are listed in `content/publication.mjs` with provenance
 - Atlas, Envision, Servio and Auditbench use existing project screenshots. Vibes’ sample artwork retains its license. Hackathon captures cover Excuse Generator 3000, Business Shield and PopPay.
 - `boxbay-1600.webp` and `boxbay-800.webp` were captured from the live BoxBay AI simulation in December 2026. `envision-rocket.webp` is the rocket cut out of the Envision screenshot. `yard.webp` is a still of the hero scene.
 - The DP World invoice scene is drawn in HTML with invented values and labelled as an illustration. The Prism and Luminescent art is drawn in SVG and CSS.
-- The employer row displays the owner-supplied marks for DP World, Airtel Africa, IRIS Worldwide and Nurtr, plus UrStyleCoach’s current storefront logo. The site serves the marks locally and applies a black treatment. [UrStyleCoach storefront](https://www.urstylecoach.com/)
+- The employer row displays the owner-supplied marks for DP World, Airtel Africa, IRIS Worldwide and Nurtr, plus UrStyleCoach’s current storefront logo. The site serves the marks locally and applies a white treatment. [UrStyleCoach storefront](https://www.urstylecoach.com/)
 - The staged inbox contains original photographs and the 2023 DP World award photograph. The existing release register records pending clearance for the award photograph. The Paytm event photograph also awaits release.
-- The favicon is the blue container and `social.png` is the hero scene. Local font files and SIL OFL notices are in `public/fonts`.
+- The favicon is the orange container and `social.png` is the hero scene. Local font files (Inter and Geist Mono) and SIL OFL notices are in `public/fonts`.

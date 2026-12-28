@@ -59,7 +59,7 @@ test("reduced motion shows every scene in its finished state, and follows a live
   expect(await height()).toBeLessThan(2);
   await expect(page.locator(".scene-envision .stage")).toHaveCSS("position", "relative");
   await expect(page.locator(".honours li").last()).toHaveCSS("opacity", "1");
-  await expect(page.locator(".statement [data-word]").first()).toHaveCSS("color", "rgb(29, 29, 31)");
+  await expect(page.locator(".statement [data-word]").first()).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(page.locator(".rocket")).toHaveCSS("opacity", "1");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect.poll(height).toBeGreaterThan(2.9);
