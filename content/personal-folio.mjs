@@ -1,65 +1,45 @@
 /**
- * Homepage editorial content. Existing records supply the profile, career, education,
- * independent projects, evidence, and publication status.
+ * Homepage copy. One idea per screen: a headline, a line, a picture.
+ * Existing records supply the profile, career, projects and publication status.
  */
+export const hero = {
+  headline: ["Heavy lifting,", "made light."],
+  captions: ["Chaos in.", "Order out."],
+};
+
+export const statement = "I make complicated work feel simple. For logistics. For startups. And after hours, for the fun of it.";
+
+export const invoice = {
+  title: "Invoices that enter themselves.",
+  line: "I led the team that automated invoice extraction and posting at DP World.",
+  // Invented values: this is an illustration, never production data.
+  fields: [["Invoice", "INV-0042"], ["Shipper", "Sample Lines"], ["Containers", "3 × 40 ft"], ["Total", "$12,400"]],
+};
+
+export const hackathon = {
+  lines: ["8 hours.", "Top 8."],
+  line: "Paytm Hackathon. Final eight of about 450 projects.",
+};
+
 export const introduction = {
-  availability: "Open to meaningful opportunities",
-  headline: ["Engineering complex systems.", "Building useful products."],
-  summary: "I build enterprise systems, thoughtful interfaces and independent products — bringing clarity to complex workflows and exploring practical AI.",
   about: [
-    "I’ve always been curious about how things work. That curiosity took me from designing digital experiences to building products and engineering enterprise systems.",
-    "Today I’m a Senior Software Engineer at DP World, working on software for logistics operations. Outside work, I build independent products, experiment with self-hosted infrastructure, and explore practical AI.",
-    "My postgraduate certification in AI and Machine Learning at IIT Guwahati helped me bring that curiosity to a new set of engineering problems.",
+    "I’ve always wanted to know how things work. That took me from visual design, to building products, to engineering logistics software at DP World.",
+    "After hours I build independent products, run a homelab and explore practical AI.",
   ],
 };
 
-export const featured = [
-  {
-    id: "intelligent-invoice-processing", organization: "DP World", category: "Enterprise engineering",
-    title: "Turning complex logistics operations into simpler workflows",
-    summary: "I led frontend work on guided shipment workflows and helped the team automate key steps in invoice processing.",
-    points: ["Automated invoice handoffs", "Built guided shipment workflows", "Connected micro-frontends"],
-    problem: "Manual handoffs made logistics workflows harder to coordinate.",
-    contribution: "Led invoice processing delivery and owned frontend work on guided shipment workflows.",
-    outcome: "The team automated extraction and downstream posting, reducing manual effort.",
-    art: "invoice", related: ["dynamic-shipment-workflows", "micro-frontend-communication"],
-  },
-  {
-    id: "bridging-design-and-engineering", organization: "Nurtr", category: "Startup engineering",
-    title: "Helping a startup grow through product engineering",
-    summary: "I helped Nurtr reach a global audience through its PWA, reusable Angular components and performance work.",
-    problem: "A growing product needed a shared language between design and engineering.",
-    contribution: "Connected design intent with engineering constraints; contributed to the PWA, reusable components and performance.",
-    outcome: "The team made more collaborative product decisions as Nurtr reached a global audience.",
-    art: "nurtr",
-  },
-  {
-    id: "boxbay-ai", live: "https://boxbay-ai.axvrma.com", organization: "BoxBay AI", category: "Independent prototype",
-    title: "Making container storage smarter with artificial intelligence",
-    summary: "A prototype that explores how predictive placement could reduce container reshuffles in a simulated yard.",
-    problem: "Container placement today affects the work needed for retrieval tomorrow.",
-    contribution: "I prototyped placement and restacking decisions based on anticipated retrieval order and seasonal demand.",
-    outcome: "The simulation compares retrieval efficiency under different placement rules. The demonstration was framed around Jebel Ali port. Results describe a model yard and hypothetical moves.",
-    art: "boxbay",
-  },
-  {
-    id: "hackathons", organization: "Hackathons", category: "Rapid prototyping",
-    title: "Building meaningful products under pressure",
-    summary: "First place at Microsoft GitTogether and Major League Hacking, and a Paytm finalist with a prototype built in eight hours.",
-    points: ["Microsoft GitTogether · First place", "Paytm · Top 8 of about 450", "Major League Hacking · First place"],
-    problem: "Turn an unfamiliar problem into a working product under a tight deadline.",
-    contribution: "Built rapid prototypes across Microsoft GitTogether, Paytm and Major League Hacking events.",
-    outcome: "First place at Microsoft GitTogether and MLH; a finalist at Paytm.",
-    art: "hackathons",
-  },
-];
+export const relatedCases = {
+  "intelligent-invoice-processing": ["dynamic-shipment-workflows", "micro-frontend-communication"],
+};
 
-export const capabilities = [
-  { id: "product", title: "Product Engineering", description: "Taking ideas from initial concepts to functional, usable products." },
-  { id: "architecture", title: "System Architecture", description: "Designing maintainable systems that balance complexity, reliability and performance." },
-  { id: "frontend", title: "Frontend Engineering", description: "Building scalable and intuitive digital experiences using Angular, React and TypeScript." },
-  { id: "ai", title: "Artificial Intelligence", description: "Exploring practical AI/ML applications for engineering and business problems." },
-];
+export const prototype = {
+  id: "boxbay-ai", live: "https://boxbay-ai.axvrma.com", name: "BoxBay AI", category: "Independent prototype",
+  tagline: "The right container. Already on top.",
+  summary: "A 3D yard that predicts pickups and picks the slot.",
+  note: "Simulated yard. Synthetic data and hypothetical moves.",
+  contribution: "I prototyped placement and restacking decisions based on anticipated retrieval order and seasonal demand.",
+  outcome: "The simulation compares retrieval efficiency under different placement rules. The demonstration was framed around Jebel Ali port. Results describe a model yard and hypothetical moves.",
+};
 
 export const skills = [
   "Angular", "React", "TypeScript", "Node.js", "Python", "AI/ML", "Micro Frontends",
@@ -94,13 +74,6 @@ export const articles = [
       "A simulation gives me a way to ask a better question about a real yard. Field constraints, forecast errors and equipment availability would all matter before anyone could assess operational value.",
     ],
   },
-];
-
-export const faq = [
-  { question: "Are you open to full-time opportunities?", answer: "I’m open to discussing meaningful engineering, technical leadership and product-building opportunities." },
-  { question: "What kind of problems do you enjoy solving?", answer: "Complex problems involving scalable interfaces, architecture, automation and practical applications of AI." },
-  { question: "Do you collaborate on independent projects?", answer: "Yes. I enjoy experimenting with interesting ideas and building useful products with curious people." },
-  { question: "How can I get in touch?", answer: "Connect with me through LinkedIn or email. I’m always happy to discuss interesting engineering challenges." },
 ];
 
 export const recognition = [

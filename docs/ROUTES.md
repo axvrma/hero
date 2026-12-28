@@ -14,7 +14,7 @@ Netlify currently redirects the production addresses `/work` and `/about` to tra
 - `/work/index.html`, `/work.html` → `/work`
 - `/about/index.html`, `/about.html` → `/about`
 - `/experience` → `/#journey`
-- `/engineering` → `/#principles`
+- `/engineering` → `/about#approach`
 - `/contact` → `/#contact`
 - `/resume` → `/about#resume`
 - `/resume.html` → `/about#resume`

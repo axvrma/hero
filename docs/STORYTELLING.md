@@ -1,7 +1,7 @@
 # Portfolio narrative
 
-The homepage introduces Abhishek, then shows four stories through logistics work at DP World, startup product engineering at Nurtr, the BoxBay AI prototype, and hackathon work. The editorial, services, recognition, personal story and FAQ follow the Personal Folio reference.
+Home makes one promise, "Heavy lifting, made light.", and then shows it: invoices at DP World, four products with a scene each, four more in tiles, a hackathon result, and the person behind them.
 
-The work page preserves the product registry, original demos, archive and detailed enterprise contributions. Case studies make the owner’s role and team outcomes clear. The BoxBay AI chapter describes modeled outcomes.
+Work holds the evidence. Each enterprise story, product and archived project is one line until opened, then gives the problem, the owner's contribution and the team outcome. BoxBay AI describes modelled outcomes.
 
-The About page expands the personal story from early computing and visual design to enterprise software, independent products and AI studies at IIT Guwahati. It carries the detailed career history, released certificate, workshop photograph and printable résumé.
+About runs from early computing and visual design to enterprise software, then how he works, the workshop and a printable résumé.

@@ -25,10 +25,6 @@ content.recognition = recognition.map(({ achievement, hackathon, ...item }) => (
     hackathonProjects.find(({ id }) => id === hackathon)?.story,
 }));
 if (content.preview) content.recognition.push(...testimonials.map((item) => ({ ...item, sample: true })));
-const licensedFont = process.env.POCKOTA_WEBFONT_PATH
-  ? await readFile(process.env.POCKOTA_WEBFONT_PATH) : null;
-if (licensedFont && licensedFont.subarray(0, 4).toString("ascii") !== "wOF2")
-  throw Error("POCKOTA_WEBFONT_PATH must point to the licensed WOFF2 file.");
 for (const { id } of registry) {
   if (!motivations[id]) throw Error(`Missing product motivation: ${id}`);
 }
@@ -117,19 +113,13 @@ const routes = [
 ];
 await rm(".generated/site", { recursive: true, force: true });
 await mkdir(".generated/site", { recursive: true });
-if (licensedFont) {
-  await mkdir(".generated/site/licensed-font", { recursive: true });
-  await writeFile(".generated/site/licensed-font/pockota-medium.woff2", licensedFont);
-  await writeFile(".generated/site/licensed-font/pockota.css",
-    '@font-face { font-family: "Pockota Medium"; src: url("./pockota-medium.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; } :root { --licensed-heading-font: "Pockota Medium", Fraunces, Georgia, serif; --licensed-heading-weight: 400; }');
-}
 for (const [path, title, description, body, schema] of [
   ...routes,
   [
     "/404",
     "Page not found",
     "The page you’re looking for isn’t here.",
-    `<section class="page-top not-found"><div class="shell">${site.pageIntro("404", "Page not found", "Explore the work or return home.")}<div class="actions"><a class="button button-primary" href="/work">Explore the work</a><a class="button button-outline" href="/">Back home</a></div></div></section>`,
+    `<section class="tile tile-light not-found"><header class="title"><h1>This container is empty.</h1><p class="title-line">The page you’re looking for isn’t here.</p></header><div class="actions"><a class="pill" href="/">Back home</a><a class="pill pill-ghost" href="/work">See the work</a></div></section>`,
   ],
 ]) {
   const canonical = origin ? origin + (path === "/" ? "/" : path) : "";
@@ -137,8 +127,7 @@ for (const [path, title, description, body, schema] of [
     path === "/404" || content.preview ||
     !origin || (process.env.CONTEXT && process.env.CONTEXT !== "production");
   const pageTitle = title.includes(content.profile.name) ? title : `${title} | ${content.profile.name}`;
-  const meta = `${licensedFont ? '<link rel="stylesheet" href="/licensed-font/pockota.css">' : ""}
-<title>${e(pageTitle)}</title>
+  const meta = `<title>${e(pageTitle)}</title>
 <meta name="description" content="${e(description)}">
 ${noindex ? '<meta name="robots" content="noindex, nofollow">' : ""}
 ${canonical && path !== "/404" ? `<link rel="canonical" href="${e(canonical)}">` : ""}
@@ -170,7 +159,7 @@ const redirects = [
   ["/work.html", "/work"],
   ["/about.html", "/about"],
   ["/experience", "/#journey"],
-  ["/engineering", "/#principles"],
+  ["/engineering", "/about#approach"],
   ["/contact", "/#contact"],
   ["/resume", "/about#resume"],
   ["/resume.html", "/about#resume"],

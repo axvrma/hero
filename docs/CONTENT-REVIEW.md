@@ -35,4 +35,3 @@ The exact pending figures are recorded in the ignored local file `.asset-inbox/a
 - [ ] Confirm the disclosure scope for the owner-reported DP World annual-savings estimate, micro-frontend performance percentage and Nurtr sales milestone before adding exact figures to the published metric registry. The cards describe contribution and company or team outcomes using the cleared qualitative material.
 - [ ] Review the BoxBay AI narrative, including the owner-supplied Jebel Ali demonstration context. The work chapter identifies it as a prototype and describes modeled rather than observed outcomes.
 - [ ] Review the owner-supplied CodeVita rank and supporting evidence for the 2026 Kudos Award. Their source status is recorded here, not on the public pages.
-- [ ] Supply a licensed Pockota Medium WOFF2 if available for use on the site and its review domain. [Font audit](reference-design-audit.md)
