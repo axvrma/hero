@@ -102,3 +102,20 @@ test("the artwork takes its colors even when styles arrive after the script", as
     }), reducedMotion).toBeGreaterThan(150);
   }
 });
+
+test("the wheel scrolls the page when it is over a carousel", async ({ page }) => {
+  for (const [route, id] of [["/", "hackathon-gallery"], ["/about", "story-gallery"], ["/work", "cards-atlas"]]) {
+    await page.goto(route);
+    await page.locator("details").evaluateAll((all) => all.forEach((node) => { node.open = true; }));
+    await page.waitForTimeout(600);
+    const spare = await page.locator("[data-gallery]").evaluateAll((all) => all.map((node) => node.scrollHeight - node.clientHeight));
+    expect(Math.max(...spare), `${route} vertical overflow`).toBeLessThanOrEqual(0);
+    const gallery = page.locator(`#${id}`);
+    await gallery.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+    await gallery.hover();
+    const before = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 240);
+    await expect.poll(() => page.evaluate(() => scrollY), route).toBeGreaterThan(before + 200);
+    expect(await gallery.evaluate((node) => node.scrollTop)).toBe(0);
+  }
+});

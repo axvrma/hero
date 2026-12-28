@@ -5,8 +5,8 @@ export { home } from "./homepage.mjs";
 export { work } from "./work.mjs";
 export { about } from "./about.mjs";
 
-// Three pieces in place, and the last one about to land.
-const mark = '<svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M2 13h9v9H2zM13 13h9v9h-9zM2 2h9v9H2z"/><path class="mark-last" d="M15 0h9v9h-9z"/></svg>';
+// An A with its crossbar still to come. Turned over it is a V, the other initial.
+const mark = '<svg class="mark" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path class="mark-block" d="M9.5 17h5v5h-5z"/><path class="mark-legs" fill="currentColor" d="M9.4 2h5.2L23 22h-5.3L12 7.8 6.3 22H1z"/></svg>';
 const navigation = [["Home", "/"], ["Work", "/work"], ["About", "/about"]];
 const links = (path) => navigation.map(([label, href]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ""}>${label}</a>`).join("");
 

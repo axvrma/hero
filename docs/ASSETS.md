@@ -9,4 +9,4 @@ Approved editorial files are listed in `content/publication.mjs` with provenance
 - The dotted artwork is drawn in code. The Prism and Luminescent art is drawn in SVG and CSS.
 - The employer row displays the owner-supplied marks for DP World, Airtel Africa, IRIS Worldwide and Nurtr, plus UrStyleCoach’s current storefront logo. The site serves the marks locally and applies a one-color treatment. [UrStyleCoach storefront](https://www.urstylecoach.com/)
 - The staged inbox contains original photographs and the 2023 DP World award photograph. The existing release register records pending clearance for the award photograph. The Paytm event photograph also awaits release.
-- The favicon is the four-piece mark and `social.png` is the hero. Local font files and SIL OFL notices are in `public/fonts`.
+- The favicons are the A mark and `social.png` is the hero. Local font files and SIL OFL notices are in `public/fonts`.

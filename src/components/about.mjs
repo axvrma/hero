@@ -1,5 +1,6 @@
 import { career, growth, influences, narrative, principles, workshop } from "../../content/editorial.mjs";
-import { introduction, skills } from "../../content/personal-folio.mjs";
+import { introduction, resume, skills } from "../../content/personal-folio.mjs";
+import { deployedProjects } from "../../content/deployments.mjs";
 import { escape as e } from "../../scripts/lib/content.mjs";
 import { demo } from "./demos.mjs";
 import { photography, photoImage } from "./photography.mjs";
@@ -20,7 +21,7 @@ function chapter({ id, job, period, place, headline, summary, theme }, experienc
 export function about(content) {
   const { profile, assets, education, experience } = content;
   const photo = assets.get("professional-portrait");
-  const qualifications = education.map(({ institution, degree, duration, completion, specialisations }) => `<li><h4>${e(institution)}</h4><p>${e(degree)}</p><p>${e(duration)}${completion ? ` · Completed ${e(completion)}` : ""}</p>${specialisations?.length ? `<p>${specialisations.map(e).join(" · ")}</p>` : ""}</li>`).join("");
+  const qualifications = education.map(({ institution, degree, duration, completion, specialisations }) => `<li><h4>${e(institution)}</h4><p>${e(degree)}</p>${duration ? `<p>${e(duration)}${completion ? ` · Completed ${e(completion)}` : ""}</p>` : ""}${specialisations?.length ? `<p>${specialisations.map(e).join(" · ")}</p>` : ""}</li>`).join("");
   return `<div class="about-page">
     <header class="about-hero inverse">
       ${photo ? `<div class="portrait">${photoImage(photo, { priority: true, sizes: "(max-width: 833px) 100vw, 50vw" })}</div>` : ""}
@@ -44,15 +45,18 @@ export function about(content) {
       <div class="workshop-grid">${photography(assets, "workshop-hardware", { expandable: true, sizes: "(max-width: 833px) 90vw, 480px" })}<ul>${workshop.map(({ id, title, body }) => `<li id="workshop-${e(id)}" data-reveal><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join("")}</ul></div>
     </section>
     <section id="resume" class="band resume" tabindex="-1" aria-labelledby="resume-title">
-      <div class="resume-print-heading"><h2>${e(profile.name)}</h2><p>${e(profile.role)} · ${e(profile.location)}</p><p>${e(profile.email)} · ${e(profile.github)}</p></div>
+      <div class="resume-print-heading"><h2>${e(profile.name)}</h2><p>${e(profile.role)} · ${e(profile.location)}</p><p>${[profile.email, "axvrma.com", ...[profile.linkedin, profile.github].map((url) => url.replace("https://", ""))].map(e).join(" · ")}</p></div>
       ${heading("Résumé.", { name: "The formal version", mark: "file", id: "resume-title" })}
       <div class="actions"><button class="button" type="button" data-print>Print or save PDF</button></div>
-      <article class="cell resume-document"><div class="resume-columns">
-        <div class="resume-experience"><h3>Experience</h3><ol class="resume-list">${experience.map(experienceItem).join("")}</ol></div>
-        <div class="resume-details"><h3>Education</h3><ul class="resume-list">${qualifications}</ul>
-        <h3>Skills</h3><p class="resume-skills">${skills.map(e).join(" · ")}</p>
-        ${photography(assets, "iit-guwahati-certificate", { expandable: true, sizes: "(max-width: 833px) 85vw, 380px" })}
-        ${["dp-world-kudos-2023", "google-assistant-2018"].map((id) => photography(assets, id, { expandable: true, sizes: "280px" })).join("")}</div>
+      <article class="cell resume-document">
+      <div class="resume-lead"><p class="resume-headline">${e(resume.headline)}</p><p>${e(resume.summary)}</p></div>
+      <dl class="resume-facts">${resume.facts.map(([value, label]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join("")}</dl>
+      <div class="resume-columns">
+        <div class="resume-experience"><h3>Experience</h3><ol class="resume-list">${experience.map(experienceItem).join("")}</ol>
+        <div class="resume-proof">${photography(assets, "iit-guwahati-certificate", { expandable: true, sizes: "(max-width: 833px) 85vw, 380px" })}${["dp-world-kudos-2023", "google-assistant-2018"].map((id) => photography(assets, id, { expandable: true, sizes: "280px" })).join("")}</div></div>
+        <div class="resume-details"><h3>Skills</h3><dl class="resume-skills">${skills.map(([group, names]) => `<div><dt>${e(group)}</dt><dd>${names.map(e).join(", ")}</dd></div>`).join("")}</dl>
+        <h3>Independent products</h3><ul class="resume-list">${resume.products.map((id) => deployedProjects.find((project) => project.id === id)).map(({ name, url, summary }) => `<li><h4><a class="link" href="${e(url)}">${e(name)}</a></h4><p>${e(summary)}</p></li>`).join("")}</ul>
+        <h3>Education and certification</h3><ul class="resume-list">${qualifications}</ul></div>
       </div><section class="resume-recognition" aria-labelledby="resume-recognition-title"><h3 id="resume-recognition-title">Recognition</h3><ul class="resume-list recognition-list">${content.recognition.filter(({ sample }) => !sample).map(({ year, title, issuer, body }) => `<li><h4>${e(title)} · ${e(issuer)} · ${year}</h4>${body ? `<p>${e(body)}</p>` : ""}</li>`).join("")}</ul></section></article>
     </section>
     ${contact(profile)}

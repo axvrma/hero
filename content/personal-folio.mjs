@@ -50,9 +50,18 @@ export const prototype = {
   outcome: "The simulation compares retrieval efficiency under different placement rules. The demonstration was framed around Jebel Ali port. Results describe a model yard and hypothetical moves.",
 };
 
+/** The top of the résumé. Every figure is owner-supplied or counted from the site. */
+export const resume = {
+  headline: "I turn manual, messy work into software people rely on.",
+  summary: "Senior engineer at home with the architecture, the interface and the room. I take products from a blank page to production across enterprise platforms, AI-assisted automation and design systems, and lead the people and deadlines along the way.",
+  facts: [["8+ years", "Building software"], ["2.5 days to 4 hours", "Module onboarding, DP World"], ["12 live", "Projects of my own"]],
+  products: ["atlas", "envision", "servio", "luminescent"],
+};
+
 export const skills = [
-  "Angular", "React", "TypeScript", "Node.js", "Python", "AI/ML", "Micro Frontends",
-  "Docker", "Design Systems", "Web Performance", "System Design", "Developer Experience",
+  ["Interface", ["Angular", "React", "TypeScript", "JavaScript", "Redux", "HTML", "CSS"]],
+  ["Architecture", ["Micro-frontends", "Design systems", "Configuration-driven UI", "System design", "Web performance"]],
+  ["Platform and AI", ["Node.js", "Python", "Docker", "AI/ML", "Developer experience"]],
 ];
 
 export const articles = [
