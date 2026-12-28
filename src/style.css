@@ -1,5 +1,5 @@
 /* Design language: DESIGN.md. A technical drawing on pale paper: square corners,
-   hairlines that start with a red tick, one blue, and artwork made only of plotted pieces. */
+   hairlines that start with a red tick, one blue, and artwork made only of fine sliding dots. */
 
 @font-face {
   font-family: Inter;
@@ -24,9 +24,8 @@
   --blue: #05f;
   --lead: #05f;
   --tick: #ff1a1a;
-  --plot: #6f9dff;
-  --piece-base: #1f63ff;
-  --piece-glow: #ff1a1a;
+  --plot: rgb(0 85 255 / .42);
+  --plot-red: rgb(255 26 26 / .45);
   --field: #7d8187;
   --font: Inter, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -49,8 +48,8 @@
   --on-quiet: #fff;
   --quiet-hover: #3a3a3a;
   --lead: #6b9bff;
-  --plot: #2f6bff;
-  --piece-base: #5b8dff;
+  --plot: rgb(64 124 255 / .8);
+  --plot-red: rgb(255 60 60 / .8);
 }
 /* One black cell per group. In the dark theme it is lifted instead, so it still stands apart. */
 .inverse {
@@ -61,7 +60,8 @@
   --button: #fff;
   --on-button: #000;
   --button-hover: #d2d4d5;
-  --plot: #2f6bff;
+  --plot: rgb(64 124 255 / .8);
+  --plot-red: rgb(255 60 60 / .8);
   --lead: #a3a3a3;
   background: var(--card);
   color: var(--ink);
@@ -168,10 +168,8 @@ a.button:hover::after, .notice:hover > span:last-child::after { translate: 3px 0
 
 /* Hero */
 .hero { position: relative; display: flex; flex-direction: column; min-height: max(560px, calc(100vh - var(--nav))); padding: 48px var(--side) 0; }
-.hero > :not(.pieces) { position: relative; z-index: 1; }
-.hero > div, .hero > .fields { pointer-events: none; }
-.hero a { pointer-events: auto; }
-.pieces { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 100% 40%; }
+.hero > :not(.plot) { position: relative; z-index: 1; }
+.hero .plot { inset: 220px 0 96px; height: calc(100% - 316px); }
 .hero-title { padding-bottom: 16px; }
 .hero-title::before { inset: auto 0 0; }
 .hero h1 { margin-top: 12px; font-size: clamp(32px, 4.4vw, 56px); line-height: 1.12; letter-spacing: -.035em; }
@@ -182,13 +180,11 @@ a.button:hover::after, .notice:hover > span:last-child::after { translate: 3px 0
 .notice span:last-child { border-left: 1px solid var(--line); color: var(--muted); }
 .fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; margin-bottom: 1px; }
 .fields a { position: relative; display: grid; padding: 14px 16px 16px; background: var(--card); transition: background .3s; }
-.fields a::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--tick); transform: scaleX(0); transform-origin: 0 0; }
+.fields a::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--tick); transform: scaleX(0); transform-origin: 0 0; transition: transform .4s var(--out); }
 .fields strong { transition: color .2s; }
 .fields span { color: var(--muted); }
-.fields a:hover, .fields .current { background: color-mix(in oklab, var(--card) 88%, var(--blue)); }
-.fields .current::before { transform: none; }
-.motion .fields .current::before { animation: fill 4.2s linear both; }
-.motion .fields .current:is(:hover, :focus-visible)::before { animation: none; }
+.fields a:hover { background: color-mix(in oklab, var(--card) 88%, var(--blue)); }
+.fields a:is(:hover, :focus-visible)::before { transform: none; }
 @keyframes fill { from { transform: scaleX(0); } }
 
 /* At work */
@@ -197,7 +193,7 @@ a.button:hover::after, .notice:hover > span:last-child::after { translate: 3px 0
 .case-cell h3 { max-width: 15em; margin-top: 12px; }
 .case-cell > p:not(.meta) { max-width: 26em; color: var(--muted); }
 .case-cell .button { margin-top: auto; }
-.case-cell .plot { inset: 0 0 0 auto; width: 58%; }
+.case-cell .plot { inset: 0 0 0 auto; width: 58%; mask-image: linear-gradient(90deg, transparent, #000 34%); }
 .case-cell:not(.inverse) .plot { inset: auto 0 0 auto; width: 100%; height: 72%; mask-image: linear-gradient(100deg, transparent 22%, #000 60%); }
 .impact-metrics { display: flex; flex-wrap: wrap; gap: 24px 48px; margin-top: 24px; }
 .impact-metrics strong { font-size: 20px; line-height: 32px; }
@@ -237,7 +233,7 @@ a.button:hover::after, .notice:hover > span:last-child::after { translate: 3px 0
 .feed img { width: auto; min-width: 0; max-width: calc(50% - 8px); height: 400px; object-fit: cover; }
 .branch-art { width: min(100%, 520px); }
 .trunk { stroke: var(--muted); }
-.limb { stroke: var(--plot); }
+.limb { stroke: var(--blue); }
 .limb-late { stroke: var(--tick); }
 .branch-art g path { fill: var(--card); stroke: var(--ink); }
 .component-art { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; width: min(100%, 360px); color: var(--ink); }
@@ -248,7 +244,7 @@ a.button:hover::after, .notice:hover > span:last-child::after { translate: 3px 0
 .ui-button { padding: 4px 16px; background: var(--ink); color: var(--card); font-weight: 500; }
 .ui-check { display: grid; place-items: center; width: 32px; height: 32px; background: var(--tick); }
 .ui-check i { width: 7px; height: 13px; margin-top: -4px; border: solid #fff; border-width: 0 2px 2px 0; rotate: 45deg; }
-.ui-slider { position: relative; width: 100%; height: 2px; margin: 12px 0; background: linear-gradient(90deg, var(--plot) 60%, var(--line) 60%); }
+.ui-slider { position: relative; width: 100%; height: 2px; margin: 12px 0; background: linear-gradient(90deg, var(--blue) 60%, var(--line) 60%); }
 .ui-slider i { position: absolute; left: 60%; top: -8px; width: 10px; height: 18px; background: var(--ink); }
 .ui-field { width: 100%; padding: 3px 12px; border: 1px solid var(--line); color: var(--muted); }
 
@@ -260,7 +256,7 @@ a.button:hover::after, .notice:hover > span:last-child::after { translate: 3px 0
 .figures dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 152px; padding: 24px; border-left: 1px solid var(--line); background: var(--card); }
 .figures dt { color: var(--muted); font-weight: 400; }
 .figures dd { font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -.02em; }
-.figures .plot { inset: 0 auto 0 34%; width: 26%; }
+.figures .plot { inset: 0 auto 0 37%; width: 26%; }
 .gallery { display: flex; gap: 1px; margin: 1px calc(var(--side) * -1) 0; padding-inline: var(--side); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); scrollbar-width: none; overscroll-behavior-x: contain; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery > * { flex: none; width: min(82vw, 410px); scroll-snap-align: start; }
@@ -442,7 +438,7 @@ dialog::backdrop { background: #000000b3; }
 
 /* Footer */
 .site-footer { position: relative; margin-top: 64px; padding: 200px var(--side) 0; overflow: clip; }
-.site-footer .plot { --plot: color-mix(in oklab, var(--muted) 55%, var(--paper)); --tick: color-mix(in oklab, var(--muted) 55%, var(--paper)); height: 260px; mask-image: linear-gradient(#000 40%, transparent); }
+.site-footer .plot { --plot: color-mix(in oklab, var(--muted) 50%, transparent); height: 260px; mask-image: linear-gradient(#000 40%, transparent); }
 .site-footer > div { padding-top: 16px; background: var(--paper); }
 .site-footer nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-bottom: 48px; }
 .site-footer h2 { font-size: 14px; line-height: 24px; letter-spacing: 0; }
@@ -482,6 +478,7 @@ html:not(.js) :is(.footer-line button, .gallery-controls) { display: none; }
   .band { padding-top: 80px; }
   .title { flex-wrap: wrap; }
   .hero { min-height: max(600px, calc(100svh - var(--nav))); padding-top: 32px; }
+  .hero .plot { inset: 156px 0 auto; height: 400px; }
   .hero-foot { display: grid; padding: 24px 0; }
   .notice { justify-self: start; }
   .fields a { padding: 8px 8px 10px; line-height: 20px; }

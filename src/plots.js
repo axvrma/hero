@@ -1,108 +1,150 @@
-// Plotted artwork: every surface is a field of dots, drawn from one small
-// function per kind. (u, v) runs 0 to 1; each returns x, y and 1 for a red dot.
+// Plotted artwork. Every drawing is a set of still curves made of fine dots,
+// and only the dots move: they slide along the lines.
+//
+// Each kind lists families of lines. A family has a function per line that
+// returns [x, y] for t from 0 to 1, and may be red, sparser, faster or reversed.
 
 const TAU = Math.PI * 2;
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 const noise = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+const lines = (count, line) => Array.from({ length: count }, (_, i) => line(i / Math.max(1, count - 1), i));
 
 const kinds = {
-  // Loose dots on the left fall into rows on the right.
-  sort: { size: [110, 13], at(u, v, t, i, j) {
-    const x = (u + t * .012) % 1;
-    const order = smooth(x * 1.9 - .55);
-    const drift = noise(i * 13 + j * 57) + Math.sin(t * .5 + i) * .03;
-    return [x, .1 + .8 * (drift * (1 - order) + v * order), noise(i + j * 91) > .93 ? 1 : 0];
-  } },
+  // One long ribbon that turns over twice on its way across.
+  ribbon(w, h) {
+    const phone = w < 640;
+    const strand = (v) => (t) => {
+      const turn = t * (phone ? 3.5 : 4.7) - .55;
+      const spine = .5 + .13 * Math.sin(t * 3.6 + 3.5);
+      const bow = Math.sin(turn) * (1 - (2 * v - 1) ** 2) * .16;
+      return [t * w, h * (spine + (v - .5) * Math.cos(turn) * (phone ? .66 : .78) + bow)];
+    };
+    const count = phone ? 30 : 46;
+    return [
+      { lines: lines(count, strand) },
+      { lines: lines(Math.round(count * .6), (v) => strand(.42 + v * .58)), red: true },
+    ];
+  },
+  // Tangled lines on the left settle into rows on the right.
+  sort(w, h) {
+    const row = (v, i) => (t) => {
+      const order = smooth(t * 1.7 - .35);
+      const loose = .5 + .46 * Math.sin(t * (4 + noise(i) * 9) + noise(i + 40) * TAU) * (.45 + .55 * noise(i + 80));
+      return [t * w, h * (.1 + .8 * (loose * (1 - order) + v * order))];
+    };
+    return [
+      { lines: lines(24, row), speed: 26 },
+      { lines: lines(6, (v, i) => row(v, i * 4 + 2)).slice(1, 5), red: true, speed: 26 },
+    ];
+  },
   // One ground, several different peaks.
-  terrain: { size: [64, 26], at(u, v, t) {
-    const peak = (cx, cy, h) => h * Math.exp(-(((u - cx) / .12) ** 2 + ((v - cy) / .2) ** 2));
-    const lift = peak(.24, .55, .3 + .04 * Math.sin(t)) + peak(.53, .3, .42 + .05 * Math.sin(t * .8 + 2)) + peak(.8, .62, .24 + .05 * Math.sin(t * 1.1 + 4));
-    return [.5 + (u - .5) * (.72 + v * .5), .42 + v * .5 - lift, lift > .24 ? 1 : 0];
-  } },
-  // Two strands that keep crossing until they run as one.
-  braid: { size: [120, 14], at(u, v, t, i, j) {
-    const strand = j % 2 ? 1 : -1;
-    const together = 1 - smooth(u * 1.3 - .1);
-    const wave = Math.sin(u * 9 - t * .7) * strand * .28 * together;
-    return [u, .5 + wave + (v - .5) * (.12 + .3 * (1 - together) + .16 * Math.abs(Math.cos(u * 9 - t * .7)) * together), strand > 0 ? 0 : 1];
-  } },
-  // Eight hours around a clock, with a sweeping hand.
-  dial: { size: [96, 9], at(u, v, t) {
-    const angle = u * TAU - Math.PI / 2;
-    const hour = Math.abs(((u * 8) % 1) - .5) > .44;
-    const r = (hour ? .24 : .32) + v * (hour ? .2 : .12);
-    const behind = (((t * .05) % 1) - u + 1) % 1;
-    return [.5 + Math.cos(angle) * r, .5 + Math.sin(angle) * r, behind < .12 ? 1 : 0, true];
-  } },
-  // A floor that runs to the horizon.
-  horizon: { size: [90, 24], at(u, v, t, i, j) {
-    const near = v ** 2.2;
-    const swell = Math.sin(u * 7 + t * .5 + v * 3) * .1 * (1 - v * .4);
-    return [.5 + (u - .5) * (1 + near * 1.6), .3 + near * .72 + swell * (.3 + near), (i * 7 + j * 3) % 29 === 0 ? 1 : 0];
-  } },
+  terrain(w, h) {
+    const peak = (u, v, cx, cy, height) => height * Math.exp(-(((u - cx) / .1) ** 2 + ((v - cy) / .22) ** 2));
+    const ridge = (v) => (t) => {
+      const lift = peak(t, v, .3, .6, .34) + peak(t, v, .56, .35, .46) + peak(t, v, .83, .65, .28);
+      return [w * (.5 + (t - .5) * (1.12 + v * .3)), h * (.46 + v * .52 - lift)];
+    };
+    return [
+      { lines: lines(34, ridge), speed: 12 },
+      { lines: lines(9, (v) => ridge(.3 + v * .24)), red: true, speed: 12 },
+    ];
+  },
+  // Two strands cross, then run as one.
+  braid(w, h) {
+    const strand = (side) => (v) => (t) => {
+      const apart = 1 - smooth(t * 1.35 - .2);
+      const wave = Math.sin(t * 8.5 + .6) * side * .3 * apart;
+      const spread = .34 * (1 - apart) + .34 * Math.abs(Math.cos(t * 8.5 + .6)) * apart;
+      return [t * w, h * (.52 + wave + (v - .5 + side * .02 * (1 - apart)) * spread)];
+    };
+    return [{ lines: lines(14, strand(1)) }, { lines: lines(14, strand(-1)), red: true }];
+  },
+  // Eight hours of a twelve-hour clock.
+  dial(w, h) {
+    const size = Math.min(w, h) * .47;
+    const arc = (from, to) => (v) => (t) => {
+      const angle = (from + (to - from) * t) * TAU - Math.PI / 2;
+      const r = size * (.42 + v * .58);
+      return [w / 2 + Math.cos(angle) * r, h / 2 + Math.sin(angle) * r];
+    };
+    return [
+      { lines: lines(13, arc(.02, 8 / 12 - .02)), speed: 10 },
+      { lines: lines(13, arc(8 / 12 + .02, .98)), red: true, speed: 10 },
+    ];
+  },
+  // Low hills running to the horizon.
+  horizon(w, h) {
+    const swell = (v) => (t) => {
+      const near = v ** 1.9;
+      return [t * w, h * (.22 + near * .8 + Math.sin(t * 5.2 + v * 2.6) * .13 * (1 - near * .5))];
+    };
+    return [{ lines: lines(26, swell), speed: 8 }];
+  },
 };
+
+const DOT = 2;
+const GAP = { blue: 2.2, red: 11 };
+
+function trace(line, steps, shift) {
+  const path = [];
+  for (let k = 0; k <= steps; k += 1) path.push(line(k / steps));
+  // Start each line a little further along, so neighbouring dots do not line up into bars.
+  const [[ax, ay], [bx, by]] = path;
+  const length = Math.hypot(bx - ax, by - ay) || 1;
+  path.unshift([ax - ((bx - ax) / length) * shift, ay - ((by - ay) / length) * shift]);
+  return path;
+}
 
 export function startPlots({ animated }) {
   const plots = [...document.querySelectorAll("canvas[data-plot]")].map((canvas) => ({
-    canvas, context: canvas.getContext("2d"), kind: kinds[canvas.dataset.plot], near: false, x: -1, y: -1, pull: 0, over: false, colors: [],
+    canvas, context: canvas.getContext("2d"), kind: kinds[canvas.dataset.plot], near: false, families: [], colors: {},
   })).filter(({ context }) => context);
-  let clock = 3;
+  let clock = 0;
   let last = 0;
   let frame = null;
   let moving = animated;
 
   function measure(plot) {
     const ratio = Math.min(devicePixelRatio || 1, 2);
-    const { clientWidth, clientHeight } = plot.canvas;
-    if (!clientWidth || !clientHeight) return;
-    Object.assign(plot, { width: clientWidth, height: clientHeight, ratio });
-    plot.canvas.width = Math.round(clientWidth * ratio);
-    plot.canvas.height = Math.round(clientHeight * ratio);
+    const { clientWidth: width, clientHeight: height } = plot.canvas;
+    if (!width || !height) return;
+    Object.assign(plot, { width, height, ratio });
+    plot.canvas.width = Math.round(width * ratio);
+    plot.canvas.height = Math.round(height * ratio);
+    plot.families = plot.kind(width, height).map(({ lines: curves, red = false, speed = 18 }) => {
+      const path = new Path2D();
+      const period = DOT + (red ? GAP.red : GAP.blue);
+      curves.forEach((line, i) => trace(line, 90, noise(i + 7) * period).forEach(([x, y], k) => (k ? path.lineTo(x, y) : path.moveTo(x, y))));
+      return { path, red, speed, period };
+    });
     draw(plot);
   }
 
   function readColors() {
     for (const plot of plots) {
       const style = getComputedStyle(plot.canvas);
-      plot.colors = [style.getPropertyValue("--plot"), style.getPropertyValue("--tick")];
+      plot.colors = { blue: style.getPropertyValue("--plot"), red: style.getPropertyValue("--plot-red") };
     }
   }
 
-  function draw(plot) {
-    const { context, kind, width, height, ratio, colors } = plot;
+  function draw({ context, families, width, height, ratio, colors }) {
     if (!width) return;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
-    const [columns, rows] = kind.size;
-    const square = Math.min(width, height);
-    for (const wanted of [0, 1]) {
-      context.fillStyle = colors[wanted];
-      for (let i = 0; i < columns; i += 1) for (let j = 0; j < rows; j += 1) {
-        const [px, py, red, round] = kind.at(i / (columns - 1), j / (rows - 1), clock, i, j);
-        if (red !== wanted) continue;
-        let x = round ? width / 2 + (px - .5) * square * 1.05 : px * width;
-        let y = round ? height / 2 + (py - .5) * square * 1.05 : py * height;
-        if (plot.pull > .01) {
-          // The surface leans away from the pointer.
-          const [dx, dy] = [x - plot.x, y - plot.y];
-          const near = Math.exp(-(dx * dx + dy * dy) / 5200) * plot.pull;
-          x += dx * near * .55;
-          y += dy * near * .55;
-        }
-        context.fillRect(x - .8, y - .8, 1.7, 1.7);
-      }
+    context.lineWidth = 1;
+    for (const { path, red, speed, period } of families) {
+      context.strokeStyle = red ? colors.red : colors.blue;
+      context.setLineDash([DOT, period - DOT]);
+      context.lineDashOffset = -((clock * speed) % period);
+      context.stroke(path);
     }
   }
 
   function tick(now) {
     frame = null;
-    clock += Math.min(.05, (now - last) / 1000 || 0);
+    clock += Math.min(.1, (now - last) / 1000 || 0);
     last = now;
-    for (const plot of plots) {
-      if (!plot.near) continue;
-      plot.pull += ((plot.over ? 1 : 0) - plot.pull) * .1;
-      draw(plot);
-    }
+    for (const plot of plots) if (plot.near) draw(plot);
     if (moving && plots.some(({ near }) => near)) schedule();
   }
   const schedule = () => { frame ??= requestAnimationFrame(tick); };
@@ -113,16 +155,9 @@ export function startPlots({ animated }) {
     for (const { target, isIntersecting } of entries) plots.find(({ canvas }) => canvas === target).near = isIntersecting;
     if (moving) schedule();
   });
-  for (const plot of plots) {
-    sizes.observe(plot.canvas);
-    sight.observe(plot.canvas);
-    const area = plot.canvas.closest("[data-plot-area]") ?? plot.canvas;
-    area.addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
-      if (pointerType === "touch") return;
-      const { left, top } = plot.canvas.getBoundingClientRect();
-      Object.assign(plot, { over: true, x: clientX - left, y: clientY - top });
-    }, { passive: true });
-    area.addEventListener("pointerleave", () => { plot.over = false; });
+  for (const { canvas } of plots) {
+    sizes.observe(canvas);
+    sight.observe(canvas);
   }
   return {
     setMoving(value) { moving = value; if (value) schedule(); },

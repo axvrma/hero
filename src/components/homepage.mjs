@@ -29,21 +29,19 @@ export function readableArticles(items, preview) {
 
 function hero({ profile }) {
   return `<section class="hero" id="home" aria-labelledby="hero-title">
-    <canvas class="pieces" data-pieces aria-hidden="true"></canvas>
-    <img class="pieces" src="/images/pieces.webp" width="1600" height="900" alt="" loading="lazy" hidden data-pieces-still>
-    <noscript><img class="pieces" src="/images/pieces.webp" width="1600" height="900" alt=""></noscript>
+    ${plot("ribbon")}
     <div class="ruled hero-title"><p class="eyebrow eyebrow-lead">${e(profile.name)}</p><h1 id="hero-title">${heroCopy.headline.map((line) => `<span>${e(line)}</span>`).join(" ")}</h1></div>
     <div class="hero-foot">
       <div><p class="cut"><span>${e(heroCopy.line)}</span></p>
       <div class="actions"><a class="button" href="#work">See the work</a><a class="button button-quiet" href="/about#resume">Résumé</a></div></div>
       <a class="notice" href="/work#enterprise"><b>Now</b><span>${e(profile.role)}</span><span>DP World</span></a>
     </div>
-    <ul class="fields" aria-label="Fields I have built in">${fields.map(({ label, name, href }) => `<li><a data-field href="${href}"><strong>${e(label)}</strong><span>${e(name)}</span></a></li>`).join("")}</ul>
+    <ul class="fields" aria-label="Fields I have built in">${fields.map(({ label, name, href }) => `<li><a href="${href}"><strong>${e(label)}</strong><span>${e(name)}</span></a></li>`).join("")}</ul>
   </section>`;
 }
 
 function caseCell(item, index) {
-  return `<li class="cell case-cell${index ? "" : " inverse"}" data-plot-area data-reveal>${plot(item.plot)}
+  return `<li class="cell case-cell${index ? "" : " inverse"}" data-reveal>${plot(item.plot)}
     <p class="meta"><span>${e(item.field)}</span><span>${e(item.place)}</span></p><h3>${e(item.title)}</h3>${item.line ? `<p>${e(item.line)}</p>` : ""}
     <a class="button button-quiet" href="/work#${e(item.id)}" aria-label="Read the case: ${e(item.title)}">Read the case</a></li>`;
 }
@@ -75,7 +73,7 @@ function hackathons(content) {
   const order = [...content.hackathons].sort((a, b) => Number(b.id === "paytm-hackathon") - Number(a.id === "paytm-hackathon"));
   return `<section class="band" id="hackathons" aria-labelledby="hackathons-title">
     ${heading(hackathon.title, { name: "Against the clock", mark: "flag", id: "hackathons-title" })}
-    <div class="cell figures" data-plot-area data-reveal>${plot("dial")}<div><h3>${e(hackathon.name)}</h3><p>${e(hackathon.line)}</p></div>
+    <div class="cell figures" data-reveal>${plot("dial")}<div><h3>${e(hackathon.name)}</h3><p>${e(hackathon.line)}</p></div>
       <dl>${hackathon.figures.map(([value, label]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join("")}</dl></div>
     <div class="gallery" id="hackathon-gallery" data-gallery role="region" aria-label="Hackathon projects" tabindex="0">${order.map((project) => hackathonEntry(project)).join("")}</div>
     ${galleryControls("hackathon-gallery", "hackathon project")}

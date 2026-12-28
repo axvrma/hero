@@ -48,7 +48,7 @@ const count = (value) => counts[value] ?? String(value);
 export function work(content, products, secondary) {
   const hackathonIds = new Set(content.hackathons.map(({ id }) => id));
   return `<div class="work-page">
-    <header class="page-hero" data-plot-area>${plot("terrain")}<div class="ruled"><p class="eyebrow">Work</p><h1><span>${count(content.enterprise.length)} systems.</span> <span>${count(products.length)} products.</span> <span>${count(deployedProjects.length)} live sites.</span></h1></div></header>
+    <header class="page-hero">${plot("terrain")}<div class="ruled"><p class="eyebrow">Work</p><h1><span>${count(content.enterprise.length)} systems.</span> <span>${count(products.length)} products.</span> <span>${count(deployedProjects.length)} live sites.</span></h1></div></header>
     <nav class="chapter-nav" id="deployed" aria-label="Live projects" tabindex="-1"><ul>${deployedProjects.map(({ id, name, url }) => `<li><a href="${e(safeUrl(url))}">${icon(projectIcons[id] || "code")}<span>${e(name)}</span></a></li>`).join("")}</ul></nav>
     <nav class="sub-nav" aria-label="Page sections"><p>Work</p><div><a href="#enterprise">Enterprise</a><a href="#products">Products</a><a href="#experiments">Experiments</a><a href="#archive">Archive</a></div></nav>
     <section id="enterprise" class="band" tabindex="-1" aria-labelledby="enterprise-title">

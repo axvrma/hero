@@ -3,11 +3,11 @@
  * Existing records supply the profile, career, projects and publication status.
  */
 export const hero = {
-  headline: ["Builder by instinct.", "Open to any field."],
-  line: "Hand me a problem and a pile of pieces. I’ll find the shape.",
+  headline: ["I build what", "isn’t there yet."],
+  line: "A new field and a blank page. My favorite place to start.",
 };
 
-/** What the hero builds, in the order of the objects in src/pieces.js. */
+/** Fields with real work behind them, linked beneath the hero. */
 export const fields = [
   { label: "Ideas", name: "Hackathons", href: "#hackathons" },
   { label: "3D worlds", name: "Envision", href: "/work#envision" },

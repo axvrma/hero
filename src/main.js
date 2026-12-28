@@ -1,5 +1,4 @@
 import { openPhoto } from "./photos.js";
-import { createPieces } from "./pieces.js";
 import { startPlots } from "./plots.js";
 
 const root = document.documentElement;
@@ -38,41 +37,6 @@ document.addEventListener("click", (event) => {
 
 /* Theme */
 const themeButton = document.querySelector("[data-theme-toggle]");
-const palette = () => {
-  const style = getComputedStyle(root);
-  return Object.fromEntries(["base", "glow"].map((name) => [name, style.getPropertyValue(`--piece-${name}`).trim()]));
-};
-
-/* The hero: one set of pieces, rebuilt for whichever field is current. */
-const canvas = document.querySelector("[data-pieces]");
-const fields = [...document.querySelectorAll("[data-field]")];
-let pieces = null;
-function showStill() {
-  pieces = null;
-  canvas.hidden = true;
-  document.querySelector("[data-pieces-still]").hidden = false;
-}
-if (canvas) {
-  pieces = createPieces(canvas, {
-    animated: !reduced.matches, colors: palette(),
-    onChange: (index) => fields.forEach((field, at) => field.classList.toggle("current", at === index)),
-  });
-  if (!pieces) showStill();
-  canvas.addEventListener("webglcontextlost", showStill);
-  const hero = canvas.parentElement;
-  hero.addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
-    if (pointerType === "touch") return;
-    const { left, top, width, height } = canvas.getBoundingClientRect();
-    pieces?.setPointer(((clientX - left) / width) * 2 - 1, ((clientY - top) / height) * 2 - 1, true);
-  }, { passive: true });
-  hero.addEventListener("pointerleave", () => pieces?.setPointer(0, 0, false));
-  hero.addEventListener("click", ({ target }) => { if (!target.closest("a")) pieces?.pulse(); });
-  fields.forEach((field, index) => {
-    for (const type of ["pointerenter", "focus"]) field.addEventListener(type, () => pieces?.show(index, true));
-    for (const type of ["pointerleave", "blur"]) field.addEventListener(type, () => pieces?.show(null, false));
-  });
-  if (!reduced.matches) addEventListener("scroll", () => pieces?.setProgress(Math.min(1, Math.max(0, (scrollY / hero.offsetHeight - .08) / .7))), { passive: true });
-}
 
 const plots = startPlots({ animated: !reduced.matches });
 startReveals();
@@ -82,7 +46,6 @@ themeButton.addEventListener("click", () => {
   root.dataset.theme = theme;
   try { localStorage.setItem("theme", theme); } catch { /* The choice lasts for this page. */ }
   nameTheme();
-  pieces?.setColors(palette());
   plots.recolor();
 });
 function nameTheme() {
@@ -96,7 +59,6 @@ const motionButton = document.querySelector("[data-motion-toggle]");
 motionButton.addEventListener("click", () => {
   motionPaused = !motionPaused;
   root.classList.toggle("motion-paused", motionPaused);
-  pieces?.setPaused(motionPaused);
   plots.setMoving(!motionPaused && !reduced.matches);
   motionButton.setAttribute("aria-pressed", String(motionPaused));
   motionButton.textContent = motionPaused ? "Resume motion" : "Pause motion";

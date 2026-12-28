@@ -21,7 +21,7 @@ export function header(path, profile) {
 }
 
 export function footer(profile) {
-  return `<footer class="site-footer" data-plot-area>${plot("horizon")}<div class="ruled">
+  return `<footer class="site-footer">${plot("horizon")}<div class="ruled">
     <nav aria-label="Footer"><div><h2>Work</h2><a href="/work#enterprise">Enterprise</a><a href="/work#products">Products</a><a href="/work#experiments">Experiments</a></div>
     <div><h2>About</h2><a href="/about#story">Story</a><a href="/about#workshop">Workshop</a><a href="/about#resume">Résumé</a></div>
     <div><h2>Elsewhere</h2>${external(profile.linkedin, "LinkedIn", "")}${external(profile.github, "GitHub", "")}${external(`mailto:${profile.email}`, "Email", "")}</div></nav>

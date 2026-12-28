@@ -225,7 +225,7 @@ test("native no-script content, real certificate and résumé remain usable", as
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
   const staticPage = await context.newPage();
   await staticPage.goto("/");
-  await expect(staticPage.locator("noscript img.pieces, .hero > img.pieces:visible").first()).toBeAttached();
+  await expect(staticPage.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(staticPage.locator(".bench-panel:visible")).toHaveCount(8);
   await expect(staticPage.locator(".honours li").last()).toHaveCSS("opacity", "1");
   await staticPage.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Work" }).click();

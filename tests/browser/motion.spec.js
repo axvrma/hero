@@ -1,16 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-const current = (page) => page.locator(".fields .current strong").textContent();
-
-test("the hero builds one field after another, and a field builds its own object", async ({ page }) => {
+test("the hero dots slide, and hold still when motion is paused", async ({ page }) => {
   await page.goto("/");
-  expect(await current(page)).toBe("Ideas");
-  await page.locator("[data-field]").nth(4).hover();
-  await expect.poll(() => current(page), { timeout: 8000 }).toBe("Media");
-  await page.waitForTimeout(3500);
-  expect(await current(page), "stays while it is pointed at").toBe("Media");
-  await page.mouse.move(5, 300);
-  await expect.poll(() => current(page), { timeout: 8000 }).toBe("Interfaces");
+  const plot = page.locator(".hero .plot");
+  const picture = () => plot.evaluate((canvas) => canvas.toDataURL());
+  const first = await picture();
+  await expect.poll(async () => await picture() === first).toBe(false);
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(200);
+  const still = await picture();
+  await page.waitForTimeout(400);
+  expect(await picture() === still, "the hero holds still").toBe(true);
 });
 
 test("the hero fits its first window", async ({ page }) => {
@@ -62,21 +63,22 @@ test("reduced motion shows everything at rest, and follows a live change", async
   await page.goto("/");
   await expect(page.locator("html")).not.toHaveClass(/motion/);
   await expect(page.locator(".honours li").last()).toHaveCSS("opacity", "1");
-  await page.waitForTimeout(4600);
-  expect(await current(page), "the hero does not cycle").toBe("Ideas");
+  const picture = () => page.locator(".hero .plot").evaluate((canvas) => canvas.toDataURL());
+  const still = await picture();
+  await page.waitForTimeout(400);
+  expect(await picture() === still, "the hero is drawn and at rest").toBe(true);
   await expect(page.locator("[data-bench]")).not.toHaveClass(/touring/);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator("html")).toHaveClass(/motion/);
 });
 
-test("the hero falls back to a still image without WebGL", async ({ page }) => {
+test("the artwork is optional: every page works without canvas", async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
-  await expect(page.locator("[data-pieces]")).toBeHidden();
-  const still = page.locator("[data-pieces-still]");
-  await expect(still).toBeVisible();
-  await expect.poll(() => still.evaluate((image) => image.naturalWidth)).toBe(1600);
+  for (const route of ["/", "/work", "/about"]) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
   expect(errors).toEqual([]);
 });
