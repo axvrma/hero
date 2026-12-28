@@ -82,3 +82,23 @@ test("the artwork is optional: every page works without canvas", async ({ page }
   }
   expect(errors).toEqual([]);
 });
+
+test("the artwork takes its colors even when styles arrive after the script", async ({ page }) => {
+  await page.route("/", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace('<link rel="stylesheet"', '<link media="print" rel="stylesheet"') });
+  });
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/");
+    await page.waitForTimeout(300);
+    await page.locator('link[rel="stylesheet"]').evaluate((link) => { link.media = "all"; });
+    // Average the drawn pixels: blue clearly leads, where the canvas default is black.
+    await expect.poll(() => page.locator(".hero .plot").evaluate((canvas) => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      let [blue, drawn] = [0, 0];
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 60) { blue += data[i + 2]; drawn += 1; }
+      return drawn ? blue / drawn : 0;
+    }), reducedMotion).toBeGreaterThan(150);
+  }
+});

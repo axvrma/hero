@@ -97,7 +97,7 @@ function trace(line, steps, shift) {
 
 export function startPlots({ animated }) {
   const plots = [...document.querySelectorAll("canvas[data-plot]")].map((canvas) => ({
-    canvas, context: canvas.getContext("2d"), kind: kinds[canvas.dataset.plot], near: false, families: [], colors: {},
+    canvas, context: canvas.getContext("2d"), kind: kinds[canvas.dataset.plot], near: false, families: [],
   })).filter(({ context }) => context);
   let clock = 0;
   let last = 0;
@@ -120,20 +120,17 @@ export function startPlots({ animated }) {
     draw(plot);
   }
 
-  function readColors() {
-    for (const plot of plots) {
-      const style = getComputedStyle(plot.canvas);
-      plot.colors = { blue: style.getPropertyValue("--plot"), red: style.getPropertyValue("--plot-red") };
-    }
-  }
-
-  function draw({ context, families, width, height, ratio, colors }) {
+  function draw({ canvas, context, families, width, height, ratio }) {
     if (!width) return;
+    // Read on every draw: the styles can arrive after this script, and the theme can change.
+    const style = getComputedStyle(canvas);
+    const [blue, scarlet] = ["--plot", "--plot-red"].map((name) => style.getPropertyValue(name));
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
+    if (!blue) return;
     context.lineWidth = 1;
     for (const { path, red, speed, period } of families) {
-      context.strokeStyle = red ? colors.red : colors.blue;
+      context.strokeStyle = red ? scarlet : blue;
       context.setLineDash([DOT, period - DOT]);
       context.lineDashOffset = -((clock * speed) % period);
       context.stroke(path);
@@ -149,7 +146,6 @@ export function startPlots({ animated }) {
   }
   const schedule = () => { frame ??= requestAnimationFrame(tick); };
 
-  readColors();
   const sizes = new ResizeObserver((entries) => entries.forEach(({ target }) => measure(plots.find(({ canvas }) => canvas === target))));
   const sight = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) plots.find(({ canvas }) => canvas === target).near = isIntersecting;
@@ -161,6 +157,6 @@ export function startPlots({ animated }) {
   }
   return {
     setMoving(value) { moving = value; if (value) schedule(); },
-    recolor() { readColors(); plots.forEach(draw); },
+    redraw() { plots.forEach(draw); },
   };
 }

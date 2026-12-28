@@ -46,7 +46,7 @@ themeButton.addEventListener("click", () => {
   root.dataset.theme = theme;
   try { localStorage.setItem("theme", theme); } catch { /* The choice lasts for this page. */ }
   nameTheme();
-  plots.recolor();
+  plots.redraw();
 });
 function nameTheme() {
   const dark = root.dataset.theme === "dark";
