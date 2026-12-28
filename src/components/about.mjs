@@ -14,7 +14,7 @@ function experienceItem({ company, duration, role, progression, details }) {
 
 function chapter({ id, job, period, place, headline, summary, theme }, experience) {
   const employer = experience.find((entry) => entry.id === job);
-  return `<article class="card chapter" data-reveal id="story-${e(id)}" tabindex="-1"><p class="case-label">${e(employer?.company || place || theme)}</p><h3>${e(headline)}</h3><p>${e(summary)}</p><p class="fine">${e(employer?.duration || period || "")}</p></article>`;
+  return `<article class="card chapter" data-reveal id="story-${e(id)}" tabindex="-1"><p class="eyebrow">${e(employer?.company || place || theme)}</p><h3>${e(headline)}</h3><p>${e(summary)}</p><p class="fine">${e(employer?.duration || period || "")}</p></article>`;
 }
 
 export function about(content) {
@@ -22,32 +22,32 @@ export function about(content) {
   const photo = assets.get("professional-portrait");
   const qualifications = education.map(({ institution, degree, duration, completion, specialisations }) => `<li><h4>${e(institution)}</h4><p>${e(degree)}</p><p>${e(duration)}${completion ? ` · Completed ${e(completion)}` : ""}</p>${specialisations?.length ? `<p>${specialisations.map(e).join(" · ")}</p>` : ""}</li>`).join("");
   return `<div class="about-page">
-    <header class="about-hero tile-black">
+    <header class="about-hero inverse">
       ${photo ? `<div class="portrait">${photoImage(photo, { priority: true, sizes: "(max-width: 833px) 100vw, 50vw" })}</div>` : ""}
-      <div class="portrait-copy"><h1>${narrative.identity.map((line) => `<span>${e(line)}</span>`).join(" ")}</h1>${introduction.about.map((p) => `<p>${e(p)}</p>`).join("")}</div>
+      <div class="portrait-copy"><p class="eyebrow">About</p><h1>${narrative.identity.map((line) => `<span>${e(line)}</span>`).join(" ")}</h1>${introduction.about.map((p) => `<p>${e(p)}</p>`).join("")}</div>
     </header>
     <nav class="sub-nav" aria-label="Page sections"><p>About</p><div><a href="#story">Story</a><a href="#approach">Approach</a><a href="#workshop">Workshop</a><a href="#resume">Résumé</a></div></nav>
-    <section id="story" class="tile tile-parchment" tabindex="-1" aria-labelledby="story-title">
-      ${heading(narrative.headline, { name: "The story", id: "story-title" })}
+    <section id="story" class="band" tabindex="-1" aria-labelledby="story-title">
+      ${heading(narrative.headline, { name: "The story", mark: "book", id: "story-title" })}
       <div class="gallery" id="story-gallery" data-gallery role="region" aria-label="Career story" tabindex="0">${career.map((item) => chapter(item, experience)).join("")}</div>
       ${galleryControls("story-gallery", "chapter")}
       <div class="story-demo">${demo("calculator")}</div>
     </section>
-    <section id="approach" class="tile tile-black" tabindex="-1" aria-labelledby="approach-title">
-      ${heading("Clarity before complexity.", { name: "How I work", id: "approach-title" })}
-      <ol class="principles">${principles.map(({ id, title, quote, caseId }) => `<li data-reveal id="principle-${e(id)}"><h3>${e(title)}</h3><p>${e(quote)} <a class="link" href="/work#${e(caseId)}" aria-label="See it in practice: ${e(title)}">See it in practice</a></p></li>`).join("")}</ol>
+    <section id="approach" class="band" tabindex="-1" aria-labelledby="approach-title">
+      ${heading("Clarity before complexity.", { name: "How I work", mark: "compass", id: "approach-title" })}
+      <ol class="principles cells">${principles.map(({ id, title, quote, caseId }) => `<li class="cell" data-reveal id="principle-${e(id)}"><h3>${e(title)}</h3><p>${e(quote)}</p><p><a class="link" href="/work#${e(caseId)}" aria-label="See it in practice: ${e(title)}">See it in practice</a></p></li>`).join("")}</ol>
       <div class="approach-more">${disclosure("", "<span>What leading taught me</span>", growth.map((p) => `<p>${e(p)}</p>`).join(""))}
       ${disclosure("", "<span>Who shaped my thinking</span>", `<dl class="outline">${influences.map(({ name, body }) => `<div><dt>${e(name)}</dt><dd>${e(body)}</dd></div>`).join("")}</dl>`)}</div>
     </section>
-    <section id="workshop" class="tile tile-light workshop" tabindex="-1" aria-labelledby="workshop-title">
-      ${heading("The workshop never closes.", { name: "Outside work", id: "workshop-title" })}
+    <section id="workshop" class="band workshop" tabindex="-1" aria-labelledby="workshop-title">
+      ${heading("The workshop never closes.", { name: "Outside work", mark: "wrench", id: "workshop-title" })}
       <div class="workshop-grid">${photography(assets, "workshop-hardware", { expandable: true, sizes: "(max-width: 833px) 90vw, 480px" })}<ul>${workshop.map(({ id, title, body }) => `<li id="workshop-${e(id)}" data-reveal><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join("")}</ul></div>
     </section>
-    <section id="resume" class="tile tile-parchment resume" tabindex="-1" aria-labelledby="resume-title">
+    <section id="resume" class="band resume" tabindex="-1" aria-labelledby="resume-title">
       <div class="resume-print-heading"><h2>${e(profile.name)}</h2><p>${e(profile.role)} · ${e(profile.location)}</p><p>${e(profile.email)} · ${e(profile.github)}</p></div>
-      ${heading("Résumé.", { id: "resume-title" })}
-      <div class="actions"><button class="pill" type="button" data-print>Print or save PDF</button></div>
-      <article class="resume-document"><div class="resume-columns">
+      ${heading("Résumé.", { name: "The formal version", mark: "file", id: "resume-title" })}
+      <div class="actions"><button class="button" type="button" data-print>Print or save PDF</button></div>
+      <article class="cell resume-document"><div class="resume-columns">
         <div class="resume-experience"><h3>Experience</h3><ol class="resume-list">${experience.map(experienceItem).join("")}</ol></div>
         <div class="resume-details"><h3>Education</h3><ul class="resume-list">${qualifications}</ul>
         <h3>Skills</h3><p class="resume-skills">${skills.map(e).join(" · ")}</p>

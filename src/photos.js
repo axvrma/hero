@@ -15,7 +15,7 @@ function createPhotoViewer() {
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "Close image";
-  close.className = "pill pill-small";
+  close.className = "button";
   const original = document.createElement("a");
   original.textContent = "Open full-size image";
   original.className = "link";

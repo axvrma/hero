@@ -1,6 +1,6 @@
 # AXVRMA portfolio redesign — 10 December 2026
 
-> Superseded. This records the 10 December 2026 design. The current one is described in [the design system](DESIGN-SYSTEM.md) and [verification](VERIFICATION.md).
+> Superseded. This records the 10 December 2026 design. The current one is described in [the design system](../DESIGN.md) and [verification](VERIFICATION.md).
 
 The portfolio now uses an editorial design aimed at engineering hiring managers, with complete light and dark palettes and more distinct Work and About layouts. The introduction names Abhishek's current role, leads with his engineering work and offers selected-work and résumé actions. An owner-approved portrait, static employer marks, numbered sections and concise case-study outlines replace the former template's decorative rings, ribbon, stickers and continuous motion.
 

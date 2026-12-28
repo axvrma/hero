@@ -120,7 +120,7 @@ for (const [path, title, description, body, schema] of [
     "/404",
     "Page not found",
     "The page you’re looking for isn’t here.",
-    `<section class="tile tile-light not-found"><header class="title"><h1>This container is empty.</h1><p class="title-line">The page you’re looking for isn’t here.</p></header><div class="actions"><a class="pill" href="/">Back home</a><a class="pill pill-ghost" href="/work">See the work</a></div></section>`,
+    `<section class="page-hero not-found"><div class="ruled"><p class="eyebrow">404</p><h1>This piece is missing.</h1></div><div class="actions"><a class="button" href="/">Back home</a><a class="button button-quiet" href="/work">See the work</a></div></section>`,
   ],
 ]) {
   const canonical = origin ? origin + (path === "/" ? "/" : path) : "";

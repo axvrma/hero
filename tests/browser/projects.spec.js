@@ -13,8 +13,7 @@ test("every live site, download and prototype label is reachable from Home and W
     await expect(card.getByRole("link", { name: `Live demo: ${name}`, exact: true })).toHaveAttribute("href", new URL(live).href);
     await expect(card.getByRole("link", { name: `Source code: ${name}`, exact: true })).toHaveAttribute("href", new URL(source).href);
   }
-  await expect(page.locator(".scene-boxbay")).toContainText("Synthetic data and hypothetical moves");
-  await expect(page.locator(".scene-invoice")).toContainText("Illustration. Fictional invoice.");
+  await expect(page.locator("#bench-boxbay-ai")).toContainText("Synthetic data and hypothetical moves");
   await page.getByRole("link", { name: "See all 12 live projects" }).click();
   await expect(page).toHaveURL("/work#deployed");
   const links = page.getByRole("navigation", { name: "Live projects" }).getByRole("link");

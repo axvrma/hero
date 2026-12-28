@@ -90,7 +90,7 @@ test("public recognition and hackathon labels carry no internal review notes or 
   const published = JSON.stringify([JSON.parse(snapshot).achievements, recognition]);
   assert.doesNotMatch(published, /owner-reported|pending|supplied by/i);
   for (const project of hackathonProjects) {
-    const label = hackathonEntry(project).match(/class="case-label">([^<]*)</)[1].split(" · ");
+    const label = hackathonEntry(project).match(/class="eyebrow">([^<]*)</)[1].split(" · ");
     assert.equal(new Set(label).size, label.length, project.id);
   }
 });

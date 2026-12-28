@@ -8,11 +8,13 @@ export function external(value, label, className = "link", context = "") {
   return `<a class="${className}" href="${e(href)}"${accessible}>${e(label)}</a>`;
 }
 
-/** A tile's title stack: a small product name, a headline and at most one line. */
-export function heading(title, { name = "", line = "", id = "", level = 2 } = {}) {
-  return `<header class="title" data-reveal>
-    ${name ? `<p class="title-name">${e(name)}</p>` : ""}<h${level}${id ? ` id="${id}"` : ""}>${e(title)}</h${level}>
-    ${line ? `<p class="title-line">${e(line)}</p>` : ""}
+export const plot = (kind, className = "") => `<canvas class="plot ${className}" data-plot="${kind}" aria-hidden="true"></canvas>`;
+
+/** A section opening: icon and label, headline, then the ruled line everything hangs from. */
+export function heading(title, { name = "", mark = "", line = "", id = "", action = "" } = {}) {
+  return `<header class="title" data-reveal><div>
+    ${name ? `<p class="eyebrow">${mark ? `<span class="chip">${icon(mark)}</span>` : ""}${e(name)}</p>` : ""}<h2${id ? ` id="${id}"` : ""}>${e(title)}</h2>
+    ${line ? `<p class="title-line">${e(line)}</p>` : ""}</div>${action}
   </header>`;
 }
 
@@ -26,15 +28,17 @@ export function projectImage({ src, alt, width, height, srcset = "", sizes = "" 
 
 export const outline = (fields) => `<dl class="outline">${fields.filter(([, body]) => body).map(([label, body]) => `<div><dt>${e(label)}</dt><dd>${e(body)}</dd></div>`).join("")}</dl>`;
 
-/** A summary row with the circular plus that opens the full story. */
+/** A summary row with a plus that opens the full story. */
 export function disclosure(id, summary, body, className = "") {
   return `<details class="disclosure ${className}"${id ? ` id="${e(id)}"` : ""}><summary>${summary}<span class="plus" aria-hidden="true"></span></summary><div class="disclosure-body">${body}</div></details>`;
 }
 
 export function contact(profile) {
-  return `<section class="tile tile-light contact" id="contact" aria-labelledby="contact-title">
-    <header class="title" data-reveal><h2 id="contact-title">Let’s build something.</h2><p class="title-line">Open to meaningful opportunities.</p></header>
-    <div class="actions" data-reveal>${external(`mailto:${profile.email}`, "Say hello", "pill")}${external(profile.linkedin, "LinkedIn", "pill pill-ghost")}</div>
+  return `<section class="band contact" id="contact" aria-labelledby="contact-title">
+    <div class="split ruled" data-reveal>
+      <div><h2 id="contact-title">Let’s build something.</h2><p>Open to meaningful opportunities.</p><div class="actions">${external(`mailto:${profile.email}`, "Say hello", "button")}</div></div>
+      <ul class="rows">${[external(profile.linkedin, "LinkedIn", "row"), external(profile.github, "GitHub", "row"), '<a class="row" href="/about#resume">Résumé</a>'].map((link) => `<li>${link}</li>`).join("")}</ul>
+    </div>
   </section>`;
 }
 
@@ -42,9 +46,9 @@ const cardIcons = { Problem: "target", Question: "help", "My part": "user", Appr
 
 /** A story told one idea per card. */
 export function storyCards(id, name, cards) {
-  return `<div class="story-cards"><div class="gallery" id="cards-${e(id)}" data-gallery role="region" aria-label="${e(name)} in ${cards.length} cards" tabindex="0">${cards.map(([kind, title, body]) => `<article class="card story-card" data-reveal>${icon(cardIcons[kind])}<p class="case-label">${e(kind)}</p><h4>${e(title)}</h4><p>${e(body)}</p></article>`).join("")}</div>${galleryControls(`cards-${id}`, `card about ${name}`)}</div>`;
+  return `<div class="story-cards"><div class="gallery" id="cards-${e(id)}" data-gallery role="region" aria-label="${e(name)} in ${cards.length} cards" tabindex="0">${cards.map(([kind, title, body]) => `<article class="card story-card" data-reveal><p class="eyebrow"><span class="chip">${icon(cardIcons[kind])}</span><span class="case-label">${e(kind)}</span></p><h4>${e(title)}</h4><p>${e(body)}</p></article>`).join("")}</div>${galleryControls(`cards-${id}`, `card about ${name}`)}</div>`;
 }
 
 export function galleryControls(id, label) {
-  return `<div class="gallery-controls" data-gallery-controls="${id}"><button type="button" data-step="-1" aria-label="Previous ${e(label)}">${icon("back")}</button><button type="button" data-step="1" aria-label="Next ${e(label)}">${icon("next")}</button></div>`;
+  return `<div class="gallery-controls" data-gallery-controls="${id}"><button class="button button-quiet" type="button" data-step="-1" aria-label="Previous ${e(label)}">${icon("back")}</button><button class="button button-quiet" type="button" data-step="1" aria-label="Next ${e(label)}">${icon("next")}</button></div>`;
 }

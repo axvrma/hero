@@ -1,40 +1,39 @@
 import { test, expect } from "@playwright/test";
 
-const progress = (page, selector) => page.locator(selector).evaluate((node) => Number(getComputedStyle(node).getPropertyValue("--p")));
-const scrollThrough = (page, selector, amount) => page.locator(selector).evaluate((node, share) => {
-  const { top, height } = node.getBoundingClientRect();
-  scrollTo({ top: top + scrollY + (height - innerHeight) * share, behavior: "instant" });
-}, amount);
+const current = (page) => page.locator(".fields .current strong").textContent();
 
-test("pinned scenes hold still while scrolling drives them from start to finish", async ({ page }) => {
+test("the hero builds one field after another, and a field builds its own object", async ({ page }) => {
   await page.goto("/");
-  for (const scene of [".hero", ".scene-invoice", ".scene-atlas", ".scene-vibes", ".scene-envision", ".scene-portrait"]) {
-    for (const amount of [0, .5, 1]) {
-      await scrollThrough(page, scene, amount);
-      await expect.poll(() => progress(page, scene), `${scene} at ${amount}`).toBeCloseTo(amount, 1);
-      const top = await page.locator(`${scene} > .stage`).evaluate((node) => Math.abs(node.getBoundingClientRect().top));
-      expect(top, `${scene} stays pinned`).toBeLessThan(2);
-    }
-  }
-  await expect(page.locator(".ledger .posted")).toHaveCSS("opacity", "1");
+  expect(await current(page)).toBe("Ideas");
+  await page.locator("[data-field]").nth(4).hover();
+  await expect.poll(() => current(page), { timeout: 8000 }).toBe("Media");
+  await page.waitForTimeout(3500);
+  expect(await current(page), "stays while it is pointed at").toBe("Media");
+  await page.mouse.move(5, 300);
+  await expect.poll(() => current(page), { timeout: 8000 }).toBe("Interfaces");
 });
 
-test("pinned scenes fit short windows, and unpin on a phone held sideways", async ({ page }) => {
-  for (const [width, height] of [[1366, 640], [1280, 720], [375, 667], [320, 568]]) {
+test("the hero fits its first window", async ({ page }) => {
+  for (const [width, height, last] of [[1440, 900, ".fields"], [1280, 720, ".fields"], [1366, 640, ".fields"], [390, 844, ".actions"], [375, 667, ".actions"]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    for (const [scene, parts] of [[".hero", ".hero-name, .hero .actions"], [".scene-invoice", ".title, .invoice-art, .fine"], [".scene-atlas", ".title, .laptop"], [".scene-envision", ".title, .prompt"], [".scene-portrait", ".portrait-copy .actions"]]) {
-      const share = scene === ".hero" ? 0 : 1;
-      await scrollThrough(page, scene, share);
-      await expect.poll(() => progress(page, scene)).toBeCloseTo(share, 2);
-      const outside = await page.locator(scene).locator(parts).evaluateAll((nodes) => nodes
-        .map((node) => ({ name: node.className, top: node.getBoundingClientRect().top, bottom: node.getBoundingClientRect().bottom }))
-        .filter(({ top, bottom }) => top < 43 || bottom > innerHeight + 1));
-      expect(outside, `${scene} at ${width}×${height}`).toEqual([]);
-    }
+    const { bottom, right } = await page.locator(`.hero ${last}`).evaluate((node) => node.getBoundingClientRect().toJSON());
+    expect(bottom, `${last} at ${width}×${height}`).toBeLessThanOrEqual(height);
+    expect(right).toBeLessThanOrEqual(width);
   }
-  await page.setViewportSize({ width: 844, height: 390 });
-  await expect(page.locator("html")).not.toHaveClass(/motion/);
+});
+
+test("the bench tours itself until someone picks a product", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const bench = page.locator("[data-bench]");
+  const open = () => bench.locator('button[aria-expanded="true"] > span').first().textContent();
+  await bench.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(bench).toHaveClass(/touring/);
+  await expect.poll(open, { timeout: 9000 }).toBe("Vibes");
+  await bench.getByRole("button", { name: /^Prism/ }).click();
+  await expect(bench).not.toHaveClass(/touring/);
+  expect(await open()).toBe("Prism");
 });
 
 test("scrolling reveals content, and motion can be paused and resumed", async ({ page }) => {
@@ -44,34 +43,40 @@ test("scrolling reveals content, and motion can be paused and resumed", async ({
   await item.scrollIntoViewIfNeeded();
   await expect(item).toHaveClass(/revealed/);
   await expect(item).toHaveCSS("opacity", "1");
+  const plot = page.locator(".site-footer .plot");
+  const picture = () => plot.evaluate((canvas) => canvas.toDataURL());
+  await plot.scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Pause motion" }).click();
   await expect(page.getByRole("button", { name: "Resume motion" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".ui-toggle i")).toHaveCSS("animation-play-state", "paused");
+  await page.waitForTimeout(200);
+  const still = await picture();
+  await page.waitForTimeout(400);
+  expect(await picture() === still, "plots hold still").toBe(true);
   await expect(item).toHaveCSS("transition-duration", "0s");
   await page.getByRole("button", { name: "Resume motion" }).click();
-  await expect(page.locator(".ui-toggle i")).toHaveCSS("animation-play-state", "running");
+  await expect.poll(async () => await picture() === still).toBe(false);
 });
 
-test("reduced motion shows every scene in its finished state, and follows a live change", async ({ page }) => {
+test("reduced motion shows everything at rest, and follows a live change", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const height = () => page.locator(".scene-envision").evaluate((node) => node.offsetHeight / innerHeight);
-  expect(await height()).toBeLessThan(2);
-  await expect(page.locator(".scene-envision .stage")).toHaveCSS("position", "relative");
+  await expect(page.locator("html")).not.toHaveClass(/motion/);
   await expect(page.locator(".honours li").last()).toHaveCSS("opacity", "1");
-  await expect(page.locator(".statement [data-word]").first()).toHaveCSS("color", "rgb(29, 29, 31)");
-  await expect(page.locator(".rocket")).toHaveCSS("opacity", "1");
+  await page.waitForTimeout(4600);
+  expect(await current(page), "the hero does not cycle").toBe("Ideas");
+  await expect(page.locator("[data-bench]")).not.toHaveClass(/touring/);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect.poll(height).toBeGreaterThan(2.9);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(height).toBeLessThan(2);
+  await expect(page.locator("html")).toHaveClass(/motion/);
 });
 
 test("the hero falls back to a still image without WebGL", async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await expect(page.locator("[data-yard]")).toBeHidden();
-  const still = page.locator("[data-yard-still]");
+  await expect(page.locator("[data-pieces]")).toBeHidden();
+  const still = page.locator("[data-pieces-still]");
   await expect(still).toBeVisible();
   await expect.poll(() => still.evaluate((image) => image.naturalWidth)).toBe(1600);
+  expect(errors).toEqual([]);
 });

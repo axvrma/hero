@@ -96,10 +96,15 @@ test("the generated sitemap and all legacy routes resolve", async ({ request }) 
 
 test("home links open the matching story on the Work page", async ({ page }) => {
   await page.goto("/");
+  const bench = page.locator("[data-bench]");
   for (const { id, name } of products) {
-    await expect(page.getByRole("link", { name: `How I built it: ${name}`, exact: true })).toHaveAttribute("href", `/work#${id}`);
+    const button = bench.getByRole("button", { name: new RegExp(`^${name}`) });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(bench.locator(".bench-panel:visible")).toHaveCount(1);
+    await expect(bench.getByRole("link", { name: `How I built it: ${name}`, exact: true })).toHaveAttribute("href", `/work#${id}`);
   }
-  await page.getByRole("link", { name: "Read the case study" }).click();
+  await page.getByRole("link", { name: "Read the case: Invoices that enter themselves." }).click();
   await expect(page).toHaveURL("/work#intelligent-invoice-processing");
   await expect(page.getByRole("heading", { name: "Intelligent Invoice Processing" })).toBeInViewport();
   await page.goto("/work/lighthouse-agent");
@@ -163,7 +168,7 @@ test("all nine viewports keep every page responsive with readable content and lo
           bodyFontLoaded: [...document.fonts].some(({ family, status }) => family === "Inter" && status === "loaded"),
         };
       }), `${route} at ${width}×${height}`).toEqual({ width, fontFailures: 0, bodyFontLoaded: true });
-      const clipped = await page.locator(".card-copy, .chapter, .bento-tile, .disclosure-body, .resume-document").evaluateAll((nodes) =>
+      const clipped = await page.locator(".card-copy, .chapter, .cell, .fields a, .bench-panel, .disclosure-body, .resume-document").evaluateAll((nodes) =>
         nodes.filter((node) => node.scrollWidth > node.clientWidth + 1).map((node) => node.id || node.className));
       expect(clipped, `${route} clipped content at ${width}px`).toEqual([]);
     }
@@ -218,9 +223,9 @@ test("native no-script content, real certificate and résumé remain usable", as
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
   const staticPage = await context.newPage();
   await staticPage.goto("/");
-  await expect(staticPage.locator(".yard-still").first()).toBeAttached();
-  await expect(staticPage.locator(".statement [data-word]").first()).toHaveCSS("color", "rgb(29, 29, 31)");
-  await expect(staticPage.locator(".ledger .posted")).toHaveCSS("opacity", "1");
+  await expect(staticPage.locator("noscript img.pieces, .hero > img.pieces:visible").first()).toBeAttached();
+  await expect(staticPage.locator(".bench-panel:visible")).toHaveCount(8);
+  await expect(staticPage.locator(".honours li").last()).toHaveCSS("opacity", "1");
   await staticPage.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Work" }).click();
   await expect(staticPage.locator("#intelligent-invoice-processing").getByText("My part", { exact: true })).toBeVisible();
   await context.close();

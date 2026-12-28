@@ -3,27 +3,36 @@
  * Existing records supply the profile, career, projects and publication status.
  */
 export const hero = {
-  headline: ["Heavy lifting,", "made light."],
-  captions: ["Chaos in.", "Order out."],
+  headline: ["Builder by instinct.", "Open to any field."],
+  line: "Hand me a problem and a pile of pieces. I’ll find the shape.",
 };
 
-export const statement = "I make complicated work feel simple. For logistics. For startups. And after hours, for the fun of it.";
+/** What the hero builds, in the order of the objects in src/pieces.js. */
+export const fields = [
+  { label: "Ideas", name: "Hackathons", href: "#hackathons" },
+  { label: "3D worlds", name: "Envision", href: "/work#envision" },
+  { label: "Automation", name: "Invoice processing", href: "/work#intelligent-invoice-processing" },
+  { label: "Performance", name: "Auditbench", href: "/work#auditbench" },
+  { label: "Media", name: "Vibes", href: "/work#vibes" },
+  { label: "Interfaces", name: "Luminescent", href: "/work#luminescent" },
+];
 
-export const invoice = {
-  title: "Invoices that enter themselves.",
-  line: "I led the team that automated invoice extraction and posting at DP World.",
-  // Invented values: this is an illustration, never production data.
-  fields: [["Invoice", "INV-0042"], ["Shipper", "Sample Lines"], ["Containers", "3 × 40 ft"], ["Total", "$12,400"]],
-};
+export const cases = [
+  { id: "intelligent-invoice-processing", field: "Logistics", place: "DP World", title: "Invoices that enter themselves.", line: "I led the team that automated invoice extraction and posting.", plot: "sort" },
+  { id: "configuration-driven-ui", field: "Telecom", place: "Airtel Africa", title: "One app. A different form for every region.", plot: "terrain" },
+  { id: "bridging-design-and-engineering", field: "Startup", place: "Nurtr", title: "Where design met engineering.", plot: "braid" },
+];
 
 export const hackathon = {
-  lines: ["8 hours.", "Top 8."],
-  line: "Paytm Hackathon. Final eight of about 450 projects.",
+  title: "8 hours. Top 8.",
+  name: "Paytm Hackathon",
+  line: "Business Shield, a decision-support prototype for small merchants.",
+  figures: [["8", "Hours to build"], ["Top 8", "Finish"], ["≈450", "Projects"]],
 };
 
 export const introduction = {
   about: [
-    "I’ve always wanted to know how things work. That took me from visual design, to building products, to engineering logistics software at DP World.",
+    "I’ve always wanted to know how things work. That took me from visual design, to building products, to engineering enterprise software at DP World.",
     "After hours I build independent products, run a homelab and explore practical AI.",
   ],
 };

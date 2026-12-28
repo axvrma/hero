@@ -1,12 +1,21 @@
 import { openPhoto } from "./photos.js";
-import { startReveals, startScenes } from "./scenes.js";
-import { createYard } from "./yard.js";
+import { createPieces } from "./pieces.js";
+import { startPlots } from "./plots.js";
 
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-// Matches boot.js: a phone on its side is too short to pin a scene.
-const unpinned = matchMedia("(prefers-reduced-motion: reduce), (height < 500px)");
 let motionPaused = false;
+
+function startReveals() {
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add("revealed");
+      observer.unobserve(target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+}
 
 /* Navigation */
 const toggle = document.querySelector(".menu-toggle");
@@ -27,42 +36,101 @@ document.addEventListener("click", (event) => {
   if (menuOpen() && (!event.target.closest(".site-header") || event.target.closest(".site-nav a"))) setMenu(false);
 });
 
-/* The container yard */
-const canvas = document.querySelector("[data-yard]");
-let yard = null;
+/* Theme */
+const themeButton = document.querySelector("[data-theme-toggle]");
+const palette = () => {
+  const style = getComputedStyle(root);
+  return Object.fromEntries(["base", "light", "glow"].map((name) => [name, style.getPropertyValue(`--piece-${name}`).trim()]));
+};
+
+/* The hero: one set of pieces, rebuilt for whichever field is current. */
+const canvas = document.querySelector("[data-pieces]");
+const fields = [...document.querySelectorAll("[data-field]")];
+let pieces = null;
 function showStill() {
-  yard = null;
+  pieces = null;
   canvas.hidden = true;
-  document.querySelector("[data-yard-still]").hidden = false;
+  document.querySelector("[data-pieces-still]").hidden = false;
 }
 if (canvas) {
-  yard = createYard(canvas, { animated: !reduced.matches });
-  if (!yard) showStill();
+  pieces = createPieces(canvas, {
+    animated: !reduced.matches, colors: palette(),
+    onChange: (index) => fields.forEach((field, at) => field.classList.toggle("current", at === index)),
+  });
+  if (!pieces) showStill();
   canvas.addEventListener("webglcontextlost", showStill);
-  const stage = canvas.parentElement;
-  stage.addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
-    if (pointerType !== "touch") yard?.setPointer((clientX / innerWidth) * 2 - 1, (clientY / innerHeight) * 2 - 1);
+  const hero = canvas.parentElement;
+  hero.addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
+    if (pointerType !== "touch") pieces?.setPointer((clientX / innerWidth) * 2 - 1, (clientY / innerHeight) * 2 - 1);
   }, { passive: true });
-  stage.addEventListener("click", ({ target }) => { if (!target.closest("a")) yard?.pulse(); });
+  hero.addEventListener("click", ({ target }) => { if (!target.closest("a")) pieces?.pulse(); });
+  fields.forEach((field, index) => {
+    for (const type of ["pointerenter", "focus"]) field.addEventListener(type, () => pieces?.show(index, true));
+    for (const type of ["pointerleave", "blur"]) field.addEventListener(type, () => pieces?.show(null, false));
+  });
+  if (!reduced.matches) addEventListener("scroll", () => pieces?.setProgress(Math.min(1, Math.max(0, (scrollY / hero.offsetHeight - .08) / .7))), { passive: true });
 }
 
-const scenes = startScenes({ onYard: (value) => yard?.setProgress(value) });
+const plots = startPlots({ animated: !reduced.matches });
 startReveals();
-unpinned.addEventListener("change", () => {
-  // Pinned scenes change the page's height, so rebuild from the matching state.
-  root.classList.toggle("motion", !unpinned.matches);
-  if (unpinned.matches) scenes.stop();
-  else scenes.start();
+
+themeButton.addEventListener("click", () => {
+  const theme = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = theme;
+  try { localStorage.setItem("theme", theme); } catch { /* The choice lasts for this page. */ }
+  nameTheme();
+  pieces?.setColors(palette());
+  plots.recolor();
 });
+function nameTheme() {
+  const dark = root.dataset.theme === "dark";
+  themeButton.textContent = dark ? "Light theme" : "Dark theme";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#000000" : "#f4f5f6";
+}
+nameTheme();
 
 const motionButton = document.querySelector("[data-motion-toggle]");
 motionButton.addEventListener("click", () => {
   motionPaused = !motionPaused;
   root.classList.toggle("motion-paused", motionPaused);
-  yard?.setPaused(motionPaused);
+  pieces?.setPaused(motionPaused);
+  plots.setMoving(!motionPaused && !reduced.matches);
   motionButton.setAttribute("aria-pressed", String(motionPaused));
   motionButton.textContent = motionPaused ? "Resume motion" : "Pause motion";
 });
+reduced.addEventListener("change", () => location.reload());
+
+/* The bench: one product on the stand at a time. */
+for (const bench of document.querySelectorAll("[data-bench]")) {
+  const items = [...bench.children];
+  const buttons = items.map((item) => item.querySelector("button"));
+  const open = (index) => items.forEach((item, at) => {
+    item.classList.toggle("open", at === index);
+    buttons[at].setAttribute("aria-expanded", String(at === index));
+  });
+  open(0);
+  buttons.forEach((button, index) => {
+    button.addEventListener("click", () => {
+      bench.classList.remove("touring");
+      open(index);
+      // On a phone, closing the panel above can carry the pressed row off screen.
+      if (button.getBoundingClientRect().top < header.offsetHeight) button.scrollIntoView({ block: "center" });
+    });
+  });
+  // On wide screens the bench tours itself until someone takes over.
+  const wide = matchMedia("(width >= 1000px)");
+  if (!reduced.matches && wide.matches) {
+    new IntersectionObserver(([{ isIntersecting }], observer) => {
+      if (!isIntersecting) return;
+      bench.classList.add("touring");
+      observer.disconnect();
+    }, { threshold: .4 }).observe(bench);
+    bench.addEventListener("animationend", ({ animationName }) => {
+      if (animationName === "tour" && bench.classList.contains("touring")) open((items.findIndex((item) => item.classList.contains("open")) + 1) % items.length);
+    });
+    wide.addEventListener("change", () => bench.classList.remove("touring"));
+  }
+}
 
 /* Card galleries: native scrolling first, buttons as a convenience. */
 for (const controls of document.querySelectorAll("[data-gallery-controls]")) {
