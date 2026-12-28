@@ -51,7 +51,7 @@ export function footer(profile) {
     <div class="footer-line">
       <p>Created by ${e(profile.name)} <span>·</span> <a href="https://personalfolio.framer.website">Personal Folio design credit</a></p>
       <div class="footer-links">
-        ${external(profile.linkedin, "LinkedIn")}${external(profile.github, "GitHub")}${external(`mailto:${profile.email}`, "Email")}${external(profile.resume, "Résumé")}
+        ${external(profile.linkedin, "LinkedIn")}${external(profile.github, "GitHub")}${external(`mailto:${profile.email}`, "Email")}<a class="text-link" href="/about#resume">${icon("file")}<span>Résumé</span></a>
         <button type="button" data-motion-toggle aria-pressed="false">Pause motion</button>
       </div>
     </div>

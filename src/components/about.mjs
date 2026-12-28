@@ -44,13 +44,13 @@ export function about(content) {
     <section id="resume" class="secondary-section resume" tabindex="-1" aria-labelledby="resume-title">
       <div class="resume-print-heading"><h2>${e(profile.name)}</h2><p>${e(profile.role)} · ${e(profile.location)}</p><p>${e(profile.email)} · ${e(profile.github)}</p></div>
       ${heading("04 / Career & education", "Résumé", "The roles, learning and recognition behind the work.", "resume-title")}
-      <div class="actions">${external(profile.resume, "Open résumé PDF", "button button-primary")}<button class="button button-outline" type="button" data-print>Print or save PDF</button></div>
+      <div class="actions"><button class="button button-primary" type="button" data-print>Print or save PDF</button></div>
       <article class="secondary-card resume-document"><div class="resume-columns">
         <div class="resume-experience"><h3>Experience</h3><ol class="resume-list">${experience.map(experienceItem).join("")}</ol></div>
         <div class="resume-details"><h3>Education</h3><ul class="resume-list">${qualifications}</ul>
         ${photography(assets, "iit-guwahati-certificate", { expandable: true, sizes: "(max-width: 809px) 85vw, 380px" })}
         ${["dp-world-kudos-2023", "google-assistant-2018"].map((id) => photography(assets, id, { expandable: true, sizes: "280px" })).join("")}</div>
-      </div><section class="resume-recognition" aria-labelledby="resume-recognition-title"><h3 id="resume-recognition-title">Recognition</h3><ul class="resume-list recognition-list">${content.recognition.filter(({ sample }) => !sample).map(({ title, issuer, body }) => `<li><h4>${e(title)} · ${e(issuer)}</h4><p>${e(body)}</p></li>`).join("")}</ul></section></article>
+      </div><section class="resume-recognition" aria-labelledby="resume-recognition-title"><h3 id="resume-recognition-title">Recognition</h3><ul class="resume-list recognition-list">${content.recognition.filter(({ sample }) => !sample).map(({ title, issuer, body }) => `<li><h4>${e(title)} · ${e(issuer)}</h4>${body ? `<p>${e(body)}</p>` : ""}</li>`).join("")}</ul></section></article>
     </section>
     ${pageContact(profile)}
   </div>`;

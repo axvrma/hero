@@ -33,7 +33,7 @@ function hero(content) {
         <p class="hero-summary">${e(introduction.summary)}</p>
         <div class="hero-actions">
           <a href="#work" class="button button-primary">View selected work ${icon("arrow")}</a>
-          ${external(content.profile.resume, "View résumé", "button button-outline")}
+          <a href="/about#resume" class="button button-outline">${icon("file")}View résumé</a>
         </div>
         <p class="availability"><span aria-hidden="true"></span>${e(introduction.availability)}</p>
         <div class="hero-signals" aria-label="Engineering interests"><span>${icon("code")}Interfaces</span><span>${icon("workflow")}Systems</span><span>${icon("sparkles")}Practical AI</span></div>
@@ -77,11 +77,17 @@ function hackathons(content) {
   </section>`;
 }
 
-function writing(preview) {
+/** Drafts appear only in review builds. The section is omitted until something is readable. */
+export function readableArticles(items, preview) {
+  return items.filter(({ status }) => preview || status === "approved");
+}
+
+function writing(items, preview) {
+  if (!items.length) return "";
   return `<section class="writing section" aria-labelledby="writing-title" data-compare="writing">
     ${heading("06 / Writing", "Notes from the work.", "Reflections on systems, product decisions and practical AI.", "writing-title")}
-    <div class="article-grid">${articles.map(({ id, title, summary, paragraphs, status }) => {
-      const body = preview || status === "approved" ? paragraphs.map((p) => `<p>${e(p)}</p>`).join("") : `<p>${e(summary)}</p>`;
+    <div class="article-grid">${items.map(({ id, title, summary, paragraphs, status }) => {
+      const body = paragraphs.map((p) => `<p>${e(p)}</p>`).join("");
       return `<article class="article-card" data-reveal data-compare="article">
         <p class="article-category">Engineering notes</p><h3><a href="#${id}" data-article="${id}" aria-haspopup="dialog">${e(title)}${icon("forward")}</a></h3><p class="article-summary">${e(summary)}</p>
         <details class="article-text" id="${id}"><summary>Read ${e(title)}</summary><div>${preview && status === "draft" ? '<p class="preview-label">Draft · Owner review</p>' : ""}${body}</div></details>
@@ -114,7 +120,7 @@ function recognition(content) {
           <span class="recognition-avatar">${image && content.assets.has(image) ? photoImage(content.assets.get(image), { decorative: true }) : icon("flag")}</span>
           <div><h3>${e(title)}</h3><p>${e(issuer)}</p></div>
         </div>
-        <p>${e(body)}</p>
+        ${body ? `<p>${e(body)}</p>` : ""}
         ${sample ? '<span class="preview-label">Placeholder</span>' : ""}
       </article>`).join("")}
     </div>
@@ -139,10 +145,10 @@ function personal(content) {
   </section>`;
 }
 
-function questions(content) {
+function questions(content, index) {
   const contactPhoto = content.assets.get("profile-portrait");
   return `<section class="faq section" id="faq" aria-labelledby="faq-title" data-compare="faq">
-    ${heading("07 / Next steps", "A few things you might ask.", "Opportunities, interests and how to get in touch.", "faq-title")}
+    ${heading(`${index} / Next steps`, "A few things you might ask.", "Opportunities, interests and how to get in touch.", "faq-title")}
     <div class="faq-layout">
       <div class="contact-card" id="contact" data-reveal data-compare="contact">
         <h3>Have a meaningful engineering challenge?</h3>
@@ -160,5 +166,6 @@ function questions(content) {
 }
 
 export function home(content) {
-  return `${hero(content)}${featuredWork(content)}${hackathons(content)}${playground({ compact: true })}${services()}${recognition(content)}${personal(content)}${writing(content.preview)}${questions(content)}`;
+  const notes = readableArticles(articles, content.preview);
+  return `${hero(content)}${featuredWork(content)}${hackathons(content)}${playground({ compact: true })}${services()}${recognition(content)}${personal(content)}${writing(notes, content.preview)}${questions(content, notes.length ? "07" : "06")}`;
 }
