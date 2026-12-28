@@ -45,3 +45,13 @@ After an authorized deployment, open Home, Work and About on the canonical domai
 - [Content review register](docs/CONTENT-REVIEW.md)
 - [Asset inventory](docs/ASSETS.md)
 - [Routes and redirects](docs/ROUTES.md)
+
+## License
+
+The source code is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 [Abhishek Verma](https://axvrma.com).
+
+You are welcome to use, change and share this code. If you redistribute it or something built from it, keep the license and the attribution in [NOTICE](NOTICE), and state what you changed. Suggested credit:
+
+> Based on [AXVRMA portfolio](https://github.com/axvrma/hero) by [Abhishek Verma](https://axvrma.com)
+
+The license covers the source code only. The written content, photographs, portraits and certificate images are © Abhishek Verma, all rights reserved. Employer names and logos belong to their owners and are not licensed here. The Vibes sample artwork keeps its CC0 notice in `public/images/VIBES-LICENSE.txt`, and the Inter font keeps its SIL Open Font License in `public/fonts`.
