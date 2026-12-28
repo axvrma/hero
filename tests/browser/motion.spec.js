@@ -83,13 +83,14 @@ test("the artwork is optional: every page works without canvas", async ({ page }
   expect(errors).toEqual([]);
 });
 
-test("the artwork takes its colors even when styles arrive after the script", async ({ page }) => {
-  await page.route("/", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, body: (await response.text()).replace('<link rel="stylesheet"', '<link media="print" rel="stylesheet"') });
-  });
-  for (const reducedMotion of ["no-preference", "reduce"]) {
+// One fresh page each: the site reloads itself when this setting changes on an open page.
+for (const reducedMotion of ["no-preference", "reduce"]) {
+  test(`the artwork takes its colors even when styles arrive after the script (motion: ${reducedMotion})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
+    await page.route("/", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace('<link rel="stylesheet"', '<link media="print" rel="stylesheet"') });
+    });
     await page.goto("/");
     await page.waitForTimeout(300);
     await page.locator('link[rel="stylesheet"]').evaluate((link) => { link.media = "all"; });
@@ -99,9 +100,9 @@ test("the artwork takes its colors even when styles arrive after the script", as
       let [blue, drawn] = [0, 0];
       for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 60) { blue += data[i + 2]; drawn += 1; }
       return drawn ? blue / drawn : 0;
-    }), reducedMotion).toBeGreaterThan(150);
-  }
-});
+    })).toBeGreaterThan(150);
+  });
+}
 
 test("the wheel scrolls the page when it is over a carousel", async ({ page }) => {
   for (const [route, id] of [["/", "hackathon-gallery"], ["/about", "story-gallery"], ["/work", "cards-atlas"]]) {
