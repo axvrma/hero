@@ -517,6 +517,11 @@ html:not(.js) :is(.footer-line button, .gallery-controls) { display: none; }
   .page-hero .plot { inset: 190px 0 0; height: calc(100% - 190px); }
 }
 
+/* The narrowest phones: keep all four section links on one line. */
+@media (width < 360px) {
+  .sub-nav div { gap: 8px; font-size: 12px; }
+}
+
 @media (pointer: coarse) {
   .button, .footer-line button { min-height: 44px; }
   .js .menu-toggle, .gallery-controls .button { width: 44px; }
