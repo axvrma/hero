@@ -1,6 +1,6 @@
 # AXVRMA portfolio
 
-Abhishek Verma’s portfolio is a statically generated Vite site. The homepage opens with a WebGL set of pieces that rebuilds itself for each field, followed by cases, a product bench and short copy. Work and About hold the detail, including case studies, demos and a printable résumé. Netlify serves the static build and 72 permanent redirects.
+Abhishek Verma’s portfolio is a statically generated Vite site. The homepage opens with a WebGL dot plot that rebuilds itself for each field, followed by cases, a product bench and short copy. Work and About hold the detail, including case studies, demos and a printable résumé. Netlify serves the static build and 72 permanent redirects.
 
 ## Develop and verify
 

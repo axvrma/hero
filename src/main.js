@@ -40,7 +40,7 @@ document.addEventListener("click", (event) => {
 const themeButton = document.querySelector("[data-theme-toggle]");
 const palette = () => {
   const style = getComputedStyle(root);
-  return Object.fromEntries(["base", "light", "glow"].map((name) => [name, style.getPropertyValue(`--piece-${name}`).trim()]));
+  return Object.fromEntries(["base", "glow"].map((name) => [name, style.getPropertyValue(`--piece-${name}`).trim()]));
 };
 
 /* The hero: one set of pieces, rebuilt for whichever field is current. */
@@ -61,8 +61,11 @@ if (canvas) {
   canvas.addEventListener("webglcontextlost", showStill);
   const hero = canvas.parentElement;
   hero.addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
-    if (pointerType !== "touch") pieces?.setPointer((clientX / innerWidth) * 2 - 1, (clientY / innerHeight) * 2 - 1);
+    if (pointerType === "touch") return;
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    pieces?.setPointer(((clientX - left) / width) * 2 - 1, ((clientY - top) / height) * 2 - 1, true);
   }, { passive: true });
+  hero.addEventListener("pointerleave", () => pieces?.setPointer(0, 0, false));
   hero.addEventListener("click", ({ target }) => { if (!target.closest("a")) pieces?.pulse(); });
   fields.forEach((field, index) => {
     for (const type of ["pointerenter", "focus"]) field.addEventListener(type, () => pieces?.show(index, true));

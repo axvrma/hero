@@ -25,8 +25,7 @@
   --lead: #05f;
   --tick: #ff1a1a;
   --plot: #6f9dff;
-  --piece-base: #0a4dff;
-  --piece-light: #c3d5ff;
+  --piece-base: #1f63ff;
   --piece-glow: #ff1a1a;
   --field: #7d8187;
   --font: Inter, system-ui, sans-serif;
@@ -51,8 +50,7 @@
   --quiet-hover: #3a3a3a;
   --lead: #6b9bff;
   --plot: #2f6bff;
-  --piece-base: #0a4dff;
-  --piece-light: #dbe6ff;
+  --piece-base: #5b8dff;
 }
 /* One black cell per group. In the dark theme it is lifted instead, so it still stands apart. */
 .inverse {

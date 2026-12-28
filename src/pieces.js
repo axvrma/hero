@@ -1,155 +1,214 @@
-// One handful of pieces, endless things to become. The same instanced cubes
-// rebuild themselves as one object after another, and drift apart as the
+// One handful of dots, endless things to become. The same dots replot themselves
+// as one object after another above a dotted floor, and drift apart as the
 // scene's progress moves from 0 to 1.
 
+const FLOOR = [72, 40];
+
 const VERTEX = `#version 300 es
-in vec3 position; in vec3 normal;
-in vec4 from; in vec4 to; in vec4 seed;
-uniform mat4 viewProjection; uniform float blend; uniform float leave;
-uniform float clock; uniform float pulse; uniform float grow; uniform float cell;
-out vec3 face; out vec3 local; out float accent; out float tone; out vec3 world;
-mat3 turn(vec3 a) {
-  vec3 c = cos(a), s = sin(a);
-  return mat3(c.y*c.z, c.y*s.z, -s.y, s.x*s.y*c.z-c.x*s.z, s.x*s.y*s.z+c.x*c.z, s.x*c.y, c.x*s.y*c.z+s.x*s.z, c.x*s.y*s.z-s.x*c.z, c.x*c.y);
-}
+in vec4 from; in vec4 to; in vec3 fromNormal; in vec3 toNormal; in vec4 seed;
+uniform mat4 viewProjection; uniform vec3 eye; uniform vec3 pointer; uniform float aspect;
+uniform float blend; uniform float leave; uniform float clock; uniform float pulse; uniform float grow; uniform float dot_; uniform bool ground;
+out float accent; out float strength;
 float ease(float t) { t = clamp(t, 0.0, 1.0); return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
 void main() {
-  float b = ease(blend * 1.5 - seed.x * .5);
-  float l = ease(leave * 1.4 - seed.y * .4);
-  // Swirl outwards between one object and the next.
-  float air = sin(b * 3.14159);
-  vec3 object = mix(from.xyz, to.xyz, b);
-  float angle = air * (1.1 + seed.y);
-  object.xz = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * object.xz * (1.0 + air * (.35 + seed.z * .9));
-  object.y += air * (seed.w - .5) * 3.0;
-  float turnAt = seed.x * 6.2832 + clock * .12;
-  float radius = 3.2 + seed.y * 5.6;
-  vec3 loose = vec3(cos(turnAt) * radius, (seed.z - .5) * 8.5 + sin(clock * .8 + seed.w * 20.0) * .2, sin(turnAt) * radius);
-  vec3 at = mix(object, loose, l);
-  float ring = length(at.xy) - pulse * 14.0;
-  at += normalize(at + vec3(.001)) * exp(-ring * ring * 1.2) * step(.001, pulse) * (1.0 - pulse) * 1.1;
-  float spare = mix(max(step(0.0, from.w), air), max(step(0.0, to.w), air), b);
-  float size = cell * mix(spare, 1.0, l) * ease(grow * 1.8 - seed.x * .8);
-  mat3 spin = turn((seed.xyz - .5) * 9.0 * max(air * .7, l));
-  local = position; face = spin * normal; accent = mix(max(from.w, 0.0), max(to.w, 0.0), b);
-  accent = mix(accent, step(.93, seed.w), l);
-  tone = seed.w;
-  world = spin * position * size + at;
-  gl_Position = viewProjection * vec4(world, 1.0);
+  vec3 at;
+  if (ground) {
+    ivec2 cell = ivec2(gl_VertexID % ${FLOOR[0]}, gl_VertexID / ${FLOOR[0]});
+    vec2 plan = (vec2(cell) / vec2(${FLOOR[0] - 1}.0, ${FLOOR[1] - 1}.0) - .5) * vec2(27.0, 17.0);
+    float far = length(plan);
+    at = vec3(plan.x, -3.95 + sin(plan.x * .55 + clock * .6) * .13 + sin(plan.y * .8 - clock * .45) * .1, plan.y);
+    // Each rebuild, and each tap, sends a ring across the floor.
+    float ring = far - blend * 12.0;
+    float tap = far - pulse * 12.0;
+    at.y += exp(-ring * ring * .7) * sin(blend * 3.1416) * .75 + exp(-tap * tap * .7) * sin(pulse * 3.1416) * .9;
+    accent = step(.965, fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453));
+    strength = .8 * (1.0 - smoothstep(2.0, 11.5, far)) * grow * (1.0 - leave);
+  } else {
+    float b = ease(blend * 1.5 - seed.x * .5);
+    float l = ease(leave * 1.4 - seed.y * .4);
+    float air = sin(b * 3.14159);
+    vec3 object = mix(from.xyz, to.xyz, b);
+    // Swirl outwards between one object and the next.
+    float angle = air * (1.1 + seed.y);
+    object.xz = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * object.xz * (1.0 + air * (.3 + seed.z * .7));
+    object.y += air * (seed.w - .5) * 2.6;
+    float turn = seed.x * 6.2832 + clock * .12;
+    float radius = 3.2 + seed.y * 5.6;
+    vec3 loose = vec3(cos(turn) * radius, (seed.z - .5) * 8.5 + sin(clock * .8 + seed.w * 20.0) * .2, sin(turn) * radius);
+    at = mix(object, loose, l);
+    at.y += (1.0 - ease(grow * 1.8 - seed.x * .8)) * -(object.y + 3.95);
+    float ring = length(at.xy) - pulse * 14.0;
+    at += normalize(at + vec3(.001)) * exp(-ring * ring * 1.2) * step(.001, pulse) * (1.0 - pulse) * .9;
+    // Dots on the far side fade, so an object reads as solid without being filled in.
+    vec3 normal = normalize(mix(fromNormal, toNormal, b) + vec3(.0001));
+    float facing = smoothstep(-.12, .4, dot(normal, normalize(eye - at)));
+    strength = mix(mix(.1, 1.0, facing), .7, max(air, l));
+    accent = mix(mix(max(from.w, 0.0), max(to.w, 0.0), b), step(.93, seed.w), l);
+    // Spare dots wait unseen inside a visible one until the next object needs them.
+    strength *= mix(mix(max(step(0.0, from.w), air), max(step(0.0, to.w), air), b), 1.0, l);
+  }
+  gl_Position = viewProjection * vec4(at, 1.0);
+  // The drawing leans away from the pointer.
+  vec2 away = (gl_Position.xy / gl_Position.w - pointer.xy) * vec2(aspect, 1.0);
+  float near = exp(-dot(away, away) * 26.0) * pointer.z;
+  gl_Position.xy += away / vec2(aspect, 1.0) * near * .38 * gl_Position.w;
+  gl_PointSize = dot_ * (ground ? 1.0 : 1.0 + accent * .5);
 }`;
 
 const FRAGMENT = `#version 300 es
 precision highp float;
-in vec3 face; in vec3 local; in float accent; in float tone; in vec3 world;
-uniform vec3 eye; uniform vec3 base; uniform vec3 light; uniform vec3 glow;
+in float accent; in float strength;
+uniform vec3 base; uniform vec3 glow;
 out vec4 result;
 void main() {
-  vec3 n = normalize(face);
-  vec3 key = normalize(vec3(.45, .8, .65));
-  vec3 view = normalize(eye - world);
-  float diffuse = max(dot(n, key), 0.0);
-  float rim = pow(1.0 - max(dot(n, view), 0.0), 3.0);
-  float shine = pow(max(dot(n, normalize(key + view)), 0.0), 36.0);
-  vec3 paint = mix(base, light, tone * tone * tone);
-  vec3 lit = paint * (.16 + .2 * (.5 + .5 * n.y) + .95 * diffuse) + shine * .1 + rim * .05;
-  lit = mix(lit, glow * (.62 + .5 * diffuse), accent);
-  result = vec4(pow(lit, vec3(1.0 / 2.2)), 1.0);
+  result = vec4(mix(base, glow, step(.5, accent)) * strength, strength);
 }`;
 
-const CELL = .25;
-const box = (x, y, z, w, h, d) => Math.abs(x) <= w && Math.abs(y) <= h && Math.abs(z) <= d;
+const SCALE = .25;
+const TAU = Math.PI * 2;
+const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / step + 1.001) }, (_, i) => from + i * step);
 const segment = (x, y, ax, ay, bx, by) => {
   const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
   return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
 };
-const polygon = (x, y, points) => points.reduce((inside, [ax, ay], i) => {
+const inside = (x, y, points) => points.reduce((odd, [ax, ay], i) => {
   const [bx, by] = points[(i + 1) % points.length];
-  return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !inside : inside;
+  return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd;
 }, false);
 
-// Each object answers one question for a grid cell: 0 empty, 1 solid, 2 accent.
+// Plotting tools. Each returns dots as [x, y, z, accent, normal x, y, z].
+
+/** A turned shape: rings of evenly spaced dots around the upright axis. */
+function turned(bottom, top, radius, paint = () => 0, [row, gap] = [.62, .62]) {
+  return range(bottom, top, row).flatMap((y) => {
+    const r = radius(y);
+    const count = Math.max(1, Math.round((TAU * r) / gap));
+    const slope = (radius(Math.min(top, y + .1)) - radius(Math.max(bottom, y - .1))) / .2;
+    return Array.from({ length: count }, (_, i) => {
+      const a = (i / count) * TAU;
+      const at = [Math.sin(a) * r, y, Math.cos(a) * r];
+      return [...at, paint(...at), Math.sin(a), -slope, Math.cos(a)];
+    });
+  });
+}
+
+/** Six dotted faces. */
+function block([cx, cy, cz], [w, h, d], paint = () => 0, step = .66) {
+  const size = [w, h, d];
+  return [0, 1, 2].flatMap((axis) => [1, -1].flatMap((sign) => {
+    const [u, v] = [(axis + 1) % 3, (axis + 2) % 3];
+    const lines = (half) => { const n = Math.max(1, Math.round((half * 2) / step)); return range(0, n, 1).map((i) => (i / n) * half * 2 - half); };
+    return lines(size[u]).flatMap((a) => lines(size[v]).map((b) => {
+      const at = [0, 0, 0];
+      at[axis] = sign * size[axis];
+      at[u] = a;
+      at[v] = b;
+      const normal = [0, 0, 0];
+      normal[axis] = sign;
+      return [at[0] + cx, at[1] + cy, at[2] + cz, paint(at[0], at[1], at[2]), ...normal];
+    }));
+  }));
+}
+
+/** A flat outline given thickness: dotted front and back, with ruled edges. */
+function cutout(points, depth, paint = () => 0, step = .6) {
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const faces = range(Math.min(...ys) + step / 2, Math.max(...ys), step).flatMap((y) => range(Math.min(...xs) + step / 2, Math.max(...xs), step)
+    .filter((x) => inside(x, y, points)).flatMap((x) => [[x, y, depth, paint(x, y), 0, 0, 1], [x, y, -depth, 0, 0, 0, -1]]));
+  const edges = points.flatMap(([ax, ay], i) => {
+    const [bx, by] = points[(i + 1) % points.length];
+    const length = Math.hypot(bx - ax, by - ay);
+    const count = Math.max(1, Math.round(length / (step * .7)));
+    return range(0, count - 1, 1).flatMap((k) => range(-depth, depth, depth / 2).map((z) => [
+      ax + ((bx - ax) * k) / count, ay + ((by - ay) * k) / count, z, 0, (by - ay) / length, (ax - bx) / length, Math.sign(z) * .8]));
+  });
+  return [...faces, ...edges];
+}
+
+const rounded = (w, h, r) => [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([sx, sy], corner) => range(0, 5, 1).map((i) => {
+  const a = ((corner + i / 5) * Math.PI) / 2;
+  return [sx * (w - r) + Math.cos(a) * r, sy * (h - r) + Math.sin(a) * r];
+}));
+
 const OBJECTS = {
-  idea(x, y, z) {
-    const r = Math.hypot(x, z);
-    if (Math.hypot(x, y - 3, z) <= 7.6) return 1;
-    if (y < -3 && y >= -7 && r <= 4.2 - Math.max(0, -y - 5) * .2) return 1;
-    if (y < -7 && y >= -12 && r <= (y % 2 ? 3.6 : 3)) return y % 2 ? 2 : 1;
-    if (Math.abs(z) > .5) return 0;
-    for (let i = 0; i <= 6; i += 1) {
+  idea() {
+    const glass = (y) => (y >= -3.2 ? Math.sqrt(Math.max(.02, 8 ** 2 - (y - 3.4) ** 2)) : 4.45 - (-3.2 - y) * .24);
+    const rays = range(0, 6, 1).flatMap((i) => {
       const a = (i / 6) * Math.PI;
-      if (segment(x, y - 3, Math.cos(a) * 10.5, Math.sin(a) * 10.5, Math.cos(a) * 13, Math.sin(a) * 13) < .75) return 2;
-    }
-    return 0;
+      return range(10.6, 13.6, .5).flatMap((r) => [-.3, .3].map((side) => [Math.cos(a) * r - Math.sin(a) * side, 3.4 + Math.sin(a) * r + Math.cos(a) * side, 0, 1, 0, .2, 1]));
+    });
+    return [...turned(-6.4, 11.3, glass), ...turned(-11.6, -7.2, (y) => 3.3 + Math.cos((y + 7.2) * 2.85) * .35, (x, y) => (Math.cos((y + 7.2) * 2.85) > .2 ? 1 : 0), [.44, .6]), ...rays];
   },
-  rocket(x, y, z) {
-    const r = Math.hypot(x, z);
-    const width = y > 3 ? 4.6 * Math.sqrt(Math.max(0, 1 - (y - 3) / 11)) : 4.6 - Math.max(0, -y - 2) * .16;
-    if (y >= -8 && y <= 13 && r <= width) return z > 2 && Math.hypot(x, y - 3) < 2.1 ? 2 : 1;
-    const fin = Math.min(Math.abs(x), Math.abs(z)) < .8 && y >= -11 && y <= -2;
-    if (fin && r <= 4.5 + (-2 - y) * .62 && r >= 3.2) return 1;
-    return y < -8 && y >= -14 && r <= 3 - (-8 - y) * .45 ? 2 : 0;
+  rocket() {
+    const hull = (y) => (y > 3 ? 4.6 * Math.sqrt(Math.max(.002, 1 - (y - 3) / 10.6)) : 4.6 - Math.max(0, -y - 2) * .16);
+    const porthole = (x, y, z) => { const r = Math.hypot(x, y - 3.4); return z > 0 && r > 1 && r < 2.2 ? 1 : 0; };
+    const fins = [0, 1, 2, 3].flatMap((i) => {
+      const [c, n] = [Math.round(Math.cos((i * Math.PI) / 2)), Math.round(Math.sin((i * Math.PI) / 2))];
+      return cutout([[4.2, -1.6], [10.4, -9.8], [10.4, -11.4], [3.6, -8.6]], .5, undefined, .66).map(([x, y, z, a, nx, ny, nz]) => [x * c + z * n, y, z * c - x * n, a, nx * c + nz * n, ny, nz * c - nx * n]);
+    });
+    return [...turned(-8, 13.6, hull, porthole), ...fins, ...turned(-14, -8.6, (y) => .2 + (y + 14) * .5, () => 1, [.55, .55])];
   },
-  robot(x, y, z) {
-    if (box(x, y - 5, z, 8, 5, 5)) {
-      if (z > 4 && Math.abs(Math.abs(x) - 3.5) <= 1.5 && Math.abs(y - 6) <= 1.5) return 2;
-      return z > 4 && y === 2 && Math.abs(x) <= 3 ? 0 : 1;
-    }
-    if (Math.abs(x) <= .5 && Math.abs(z) <= .5 && y > 10 && y <= 12) return 1;
-    if (Math.hypot(x, y - 13.5, z) <= 1.6) return 2;
-    if (Math.abs(x) <= 10 && Math.abs(x) > 8 && Math.abs(y - 5) <= 2 && Math.abs(z) <= 2) return 1;
-    if (box(x, y + 1, z, 2, 1, 2)) return 1;
-    if (box(x, y + 7, z, 6, 5, 3)) return z > 2 && Math.hypot(x, y + 6) < 1.6 ? 2 : 1;
-    return Math.abs(Math.abs(x) - 8.5) <= 1 && y <= -3 && y >= -11 && Math.abs(z) <= 1 ? 1 : 0;
+  robot() {
+    const face = (x, y, z) => {
+      if (z < 4.9) return 0;
+      return Math.hypot(Math.abs(x) - 3.4, y - .9) < 1.6 || (Math.abs(y + 2.9) < .4 && Math.abs(x) < 3) ? 1 : 0;
+    };
+    return [
+      ...block([0, 5, 0], [8, 5, 5], face), ...block([-9, 5, 0], [1, 2, 2]), ...block([9, 5, 0], [1, 2, 2]),
+      ...turned(10.2, 12.4, () => .3, undefined, [.5, .5]), ...turned(12.4, 15, (y) => Math.sqrt(Math.max(.02, 1.3 ** 2 - (y - 13.7) ** 2)), () => 1, [.4, .5]),
+      ...turned(-1.8, -.2, () => 2), ...block([0, -7, 0], [6, 5, 3.4], (x, y, z) => (z > 3.3 && Math.hypot(x, y - 1) < 1.5 ? 1 : 0)),
+      ...block([-8, -6.6, 0], [1, 4, 1.4]), ...block([8, -6.6, 0], [1, 4, 1.4]),
+    ];
   },
-  heart(x, y, z) {
-    const [u, v, w] = [x / 9.4, (y + 1) / 9.4, z / 7];
-    if ((u * u + 2.25 * w * w + v * v - 1) ** 3 - u * u * v ** 3 - .1125 * w * w * v ** 3 > 0) return 0;
-    const beat = [[-12, 1], [-4, 1], [-2, 5], [1, -5], [3, 1], [12, 1]];
-    return z > 0 && beat.some(([ax, ay], i) => i && segment(x, y, ...beat[i - 1], ax, ay) < .8) ? 2 : 1;
+  heart() {
+    const beat = [[-13, .6], [-4, .6], [-2, 5], [1, -5.4], [3, .6], [13, .6]];
+    const level = (x, y, z) => { const [u, v, w] = [x / 9.6, (y + 1) / 9.6, z / 7.4]; return (u * u + 2.25 * w * w + v * v - 1) ** 3 - u * u * v ** 3 - .1125 * w * w * v ** 3; };
+    const rim = range(0, 129, 1).map((i) => {
+      const [dx, dy] = [Math.sin((i / 130) * TAU), Math.cos((i / 130) * TAU)];
+      let [low, high] = [0, 16];
+      for (let k = 0; k < 24; k += 1) { const m = (low + high) / 2; if (level(dx * m, dy * m, 0) < 0) low = m; else high = m; }
+      return [dx * low, dy * low, 0, 0, dx, dy, .5];
+    });
+    return [...rim, ...range(-11, 11.4, .58).flatMap((y) => range(-11.6, 11.6, .58).filter((x) => level(x, y, 0) < 0).flatMap((x) => {
+      let [low, high] = [0, 8];
+      for (let i = 0; i < 22; i += 1) { const z = (low + high) / 2; if (level(x, y, z) < 0) low = z; else high = z; }
+      const line = beat.some(([bx, by], i) => i && segment(x, y, ...beat[i - 1], bx, by) < .52) ? 1 : 0;
+      return [1, -1].map((side) => [x, y, low * side, side > 0 ? line : 0, x * .06, y * .06, side]);
+    }))];
   },
-  phone(x, y, z) {
-    const corner = Math.hypot(Math.max(0, Math.abs(x) - 4), Math.max(0, Math.abs(y) - 10));
-    if (Math.abs(z) > 1 || corner > 3) return 0;
-    if (z === 1 && corner <= 1.4 && !polygon(x, y, [[-2, 4], [-2, -4], [4.2, 0]])) return y > 9 && Math.abs(x) < 2 ? 1 : 0;
-    return z === 1 && corner <= 1.4 ? 2 : 1;
+  phone() {
+    const play = [[-2.2, 3.6], [-2.2, -3.6], [4, 0]];
+    const button = (x, y) => (inside(x, y, play) ? 1 : 0);
+    return cutout(rounded(7, 13, 2.4), 1.1, button).filter(([x, y, z]) => !(z === 1.1 && Math.abs(y - 11.2) < .5 && Math.abs(x) < 2));
   },
-  cursor(x, y, z) {
+  cursor() {
     const arrow = [[-7, 13], [-7, -8], [-2.2, -3.6], [1.2, -11.4], [4.8, -9.8], [1.5, -2.2], [8, -2]];
-    if (Math.abs(z) > 1.5 || !polygon(x + .01, y + .01, arrow)) return 0;
-    return z === 1 && !arrow.some(([ax, ay], i) => segment(x, y, ax, ay, ...arrow[(i + 1) % arrow.length]) < 1.3) ? 2 : 1;
+    const middle = (x, y) => (arrow.some(([ax, ay], i) => segment(x, y, ax, ay, ...arrow[(i + 1) % arrow.length]) < 1.25) ? 0 : 1);
+    return cutout(arrow, 1.6, middle, .56);
   },
 };
 
-function voxels(solid) {
-  const cells = [];
-  for (let y = -15; y <= 17; y += 1) for (let x = -15; x <= 15; x += 1) for (let z = -8; z <= 8; z += 1) {
-    const kind = solid(x, y, z);
-    if (!kind) continue;
-    const buried = solid(x + 1, y, z) && solid(x - 1, y, z) && solid(x, y + 1, z) && solid(x, y - 1, z) && solid(x, y, z + 1) && solid(x, y, z - 1);
-    if (!buried) cells.push([x * CELL, y * CELL, z * CELL, kind - 1]);
-  }
-  return cells;
-}
+const STRIDE = 7;
 
 function pieces() {
   let state = 11;
   const random = () => ((state = (state * 16807) % 2147483647) - 1) / 2147483646;
-  const objects = Object.values(OBJECTS).map(voxels);
-  const count = Math.max(...objects.map(({ length }) => length));
-  // Spare pieces hide inside a visible one until the next object needs them.
-  const shapes = objects.map((cells) => {
-    const data = new Float32Array(count * 4);
+  const objects = Object.values(OBJECTS).map((plot) => plot());
+  const count = Math.max(FLOOR[0] * FLOOR[1], ...objects.map(({ length }) => length));
+  const shapes = objects.map((dots) => {
+    const data = new Float32Array(count * STRIDE);
     for (let i = 0; i < count; i += 1) {
-      const at = i < cells.length ? cells[i] : [...cells[Math.floor(random() * cells.length)].slice(0, 3), -1];
-      data.set(at, i * 4);
+      const spare = i >= dots.length;
+      const [x, y, z, accent, ...normal] = dots[spare ? Math.floor(random() * dots.length) : i];
+      data.set([x * SCALE, y * SCALE, z * SCALE, spare ? -1 : accent, ...normal], i * STRIDE);
     }
     return data;
   });
-  const seeds = Float32Array.from({ length: count * 4 }, random);
-  return { count, shapes, seeds };
+  return { count, shapes, seeds: Float32Array.from({ length: count * 4 }, random) };
 }
 
-const linear = (hex) => [1, 3, 5].map((at) => (parseInt(hex.slice(at, at + 2), 16) / 255) ** 2.2);
+const channels = (hex) => [1, 3, 5].map((at) => (parseInt(hex.slice(at, at + 2), 16) / 255));
 const clamp = (value) => Math.min(1, Math.max(0, value));
 const mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => t * t * (3 - 2 * t);
@@ -185,22 +244,6 @@ function program(gl) {
   return built;
 }
 
-function cube() {
-  const data = [];
-  for (const axis of [0, 1, 2]) for (const sign of [1, -1]) {
-    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
-      const point = [0, 0, 0];
-      const normal = [0, 0, 0];
-      point[axis] = sign / 2;
-      point[(axis + 1) % 3] = u * sign / 2;
-      point[(axis + 2) % 3] = v / 2;
-      normal[axis] = sign;
-      data.push(...point, ...normal);
-    }
-  }
-  return new Float32Array(data);
-}
-
 const HOLD = 2.8;
 const MORPH = 1.4;
 
@@ -215,14 +258,13 @@ export function createPieces(canvas, { animated, colors, onChange }) {
     return null;
   }
   const { count, shapes, seeds } = pieces();
-  const uniform = Object.fromEntries(["viewProjection", "blend", "leave", "clock", "pulse", "grow", "cell", "eye", "base", "light", "glow"]
+  const uniform = Object.fromEntries(["viewProjection", "eye", "pointer", "aspect", "blend", "leave", "clock", "pulse", "grow", "dot_", "ground", "base", "glow"]
     .map((name) => [name, gl.getUniformLocation(built, name)]));
-  function attribute(name, buffer, size, stride = 0, offset = 0, divisor = 1) {
+  function attribute(name, buffer, size, stride = 0, offset = 0) {
     const at = gl.getAttribLocation(built, name);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.enableVertexAttribArray(at);
-    gl.vertexAttribPointer(at, size, gl.FLOAT, false, stride, offset);
-    gl.vertexAttribDivisor(at, divisor);
+    gl.vertexAttribPointer(at, size, gl.FLOAT, false, stride * 4, offset * 4);
   }
   function upload(data) {
     const buffer = gl.createBuffer();
@@ -230,20 +272,16 @@ export function createPieces(canvas, { animated, colors, onChange }) {
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     return buffer;
   }
-  const cubeBuffer = upload(cube());
-  attribute("position", cubeBuffer, 3, 24, 0, 0);
-  attribute("normal", cubeBuffer, 3, 24, 12, 0);
   attribute("seed", upload(seeds), 4);
   const buffers = shapes.map(upload);
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.CULL_FACE);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   function paint(palette) {
-    for (const name of ["base", "light", "glow"]) gl.uniform3fv(uniform[name], linear(palette[name]));
+    for (const name of ["base", "glow"]) gl.uniform3fv(uniform[name], channels(palette[name]));
   }
   paint(colors);
-  gl.uniform1f(uniform.cell, CELL * .8);
 
-  const pointer = { x: 0, y: 0, smoothX: 0, smoothY: 0 };
+  const pointer = { x: 0, y: 0, smoothX: 0, smoothY: 0, over: 0, pull: 0 };
   let progress = 0;
   let shown = 0;
   let visible = true;
@@ -265,8 +303,10 @@ export function createPieces(canvas, { animated, colors, onChange }) {
     to = index;
     blend = 0;
     held = 0;
-    attribute("from", buffers[from], 4);
-    attribute("to", buffers[to], 4);
+    for (const [name, buffer] of [["from", buffers[from]], ["to", buffers[to]]]) {
+      attribute(name, buffer, 4, STRIDE);
+      attribute(`${name}Normal`, buffer, 3, STRIDE, 4);
+    }
     onChange?.(to);
   }
   // The first object assembles from the loose cloud.
@@ -285,7 +325,7 @@ export function createPieces(canvas, { animated, colors, onChange }) {
     const { eye, matrix } = camera(yaw, pitch, distance, aspect, wide ? .4 * centre : 0, wide ? .06 : .2);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniformMatrix4fv(uniform.viewProjection, false, matrix);
     gl.uniform3fv(uniform.eye, eye);
     gl.uniform1f(uniform.blend, blend);
@@ -293,7 +333,14 @@ export function createPieces(canvas, { animated, colors, onChange }) {
     gl.uniform1f(uniform.clock, clock);
     gl.uniform1f(uniform.grow, clamp(age / 1.4));
     gl.uniform1f(uniform.pulse, clamp((clock - tapped) / .9) % 1);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, count);
+    gl.uniform1f(uniform.aspect, aspect);
+    gl.uniform3f(uniform.pointer, pointer.smoothX, -pointer.smoothY, pointer.pull);
+    // The same small square dot as the plots further down the page.
+    gl.uniform1f(uniform.dot_, (wide ? 2.4 : 2) * (canvas.width / canvas.clientWidth || 1));
+    gl.uniform1i(uniform.ground, 1);
+    gl.drawArrays(gl.POINTS, 0, FLOOR[0] * FLOOR[1]);
+    gl.uniform1i(uniform.ground, 0);
+    gl.drawArrays(gl.POINTS, 0, count);
   }
 
   function tick(now) {
@@ -316,6 +363,7 @@ export function createPieces(canvas, { animated, colors, onChange }) {
       shown += (progress - shown) * follow;
       pointer.smoothX += (pointer.x - pointer.smoothX) * follow * .5;
       pointer.smoothY += (pointer.y - pointer.smoothY) * follow * .5;
+      pointer.pull += (pointer.over - pointer.pull) * follow * .5;
     }
     draw();
     const resting = paused && age > 4 && Math.abs(progress - shown) < .0005;
@@ -349,7 +397,8 @@ export function createPieces(canvas, { animated, colors, onChange }) {
     },
     setColors(palette) { paint(palette); schedule(); },
     setProgress(value) { progress = value; if (visible) schedule(); },
-    setPointer(x, y) { pointer.x = x; pointer.y = y; if (visible) schedule(); },
+    /** Position across the canvas, -1 to 1 each way. */
+    setPointer(x, y, over) { Object.assign(pointer, { x, y, over: over ? 1 : 0 }); if (visible) schedule(); },
     setPaused(value) { paused = value; schedule(); },
     pulse() { if (!animated || paused) return; tapped = clock; schedule(); },
     // For still images: draw one object at one moment, then stop.
