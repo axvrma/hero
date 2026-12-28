@@ -85,16 +85,17 @@ export const articles = [
   },
 ];
 
+// Shown newest first. Same-year entries keep the order used here.
 export const recognition = [
-  { title: "Kudos Award", issuer: "DP World · 2023", achievement: 0, image: "dp-world-kudos-2023" },
-  { title: "Kudos Award", issuer: "DP World · 2026", achievement: 1 },
-  { title: "Star Performer", issuer: "Airtel Africa · 2021", achievement: 2 },
-  { title: "First place", issuer: "Microsoft GitTogether", hackathon: "excuse-generator-3000" },
-  { title: "Finalist", issuer: "Paytm Hackathon", hackathon: "paytm-hackathon", image: "paytm-hackathon-photo" },
-  { title: "Developer recognition", issuer: "Google Assistant · 2018", achievement: 4, image: "google-assistant-2018" },
-  { title: "Rank 544", issuer: "TCS CodeVita · Season 5", body: "Placed 544th in the fifth season of the CodeVita programming competition." },
-  { title: "First place", issuer: "Major League Hacking · 2020", achievement: 3 },
-];
+  { year: 2026, title: "Kudos Award", issuer: "DP World", achievement: 1, line: "Led invoice processing from scratch." },
+  { year: 2026, title: "Finalist", issuer: "Paytm Hackathon", hackathon: "paytm-hackathon", image: "paytm-hackathon-photo" },
+  { year: 2024, title: "First place", issuer: "Microsoft GitTogether", hackathon: "excuse-generator-3000" },
+  { year: 2023, title: "Kudos Award", issuer: "DP World", achievement: 0, image: "dp-world-kudos-2023", line: "Module onboarding, 2.5 days to 4 hours." },
+  { year: 2021, title: "Star Performer", issuer: "Airtel Africa", achievement: 2 },
+  { year: 2020, title: "First place", issuer: "Major League Hacking", achievement: 3 },
+  { year: 2018, title: "Developer recognition", issuer: "Google Assistant", achievement: 4, image: "google-assistant-2018" },
+  { year: 2017, title: "Rank 544", issuer: "TCS CodeVita · Season 5", body: "Placed 544th in the fifth season of the CodeVita programming competition." },
+].sort((a, b) => b.year - a.year);
 
 export const testimonials = [
   { title: "Sample teammate", issuer: "Illustrative testimonial", body: "Abhishek helped us turn a messy workflow into something the whole team could discuss. A small prototype gave engineering and operations a chance to agree on the handoffs before we built them." },

@@ -53,7 +53,7 @@ export function about(content) {
         <h3>Skills</h3><p class="resume-skills">${skills.map(e).join(" · ")}</p>
         ${photography(assets, "iit-guwahati-certificate", { expandable: true, sizes: "(max-width: 833px) 85vw, 380px" })}
         ${["dp-world-kudos-2023", "google-assistant-2018"].map((id) => photography(assets, id, { expandable: true, sizes: "280px" })).join("")}</div>
-      </div><section class="resume-recognition" aria-labelledby="resume-recognition-title"><h3 id="resume-recognition-title">Recognition</h3><ul class="resume-list recognition-list">${content.recognition.filter(({ sample }) => !sample).map(({ title, issuer, body }) => `<li><h4>${e(title)} · ${e(issuer)}</h4>${body ? `<p>${e(body)}</p>` : ""}</li>`).join("")}</ul></section></article>
+      </div><section class="resume-recognition" aria-labelledby="resume-recognition-title"><h3 id="resume-recognition-title">Recognition</h3><ul class="resume-list recognition-list">${content.recognition.filter(({ sample }) => !sample).map(({ year, title, issuer, body }) => `<li><h4>${e(title)} · ${e(issuer)} · ${year}</h4>${body ? `<p>${e(body)}</p>` : ""}</li>`).join("")}</ul></section></article>
     </section>
     ${contact(profile)}
   </div>`;

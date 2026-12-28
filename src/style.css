@@ -293,10 +293,11 @@ a.button:hover::after, .notice:hover > span:last-child::after { translate: 3px 0
 [data-theme="dark"] .company-logo img:is([src$="/iris.webp"], [src$="/urstylecoach.webp"]) { filter: url("/images/logo-ink.svg#dark-ink") brightness(0) invert(1); }
 .employer-years { color: var(--muted); font-variant-numeric: tabular-nums; }
 .recognition { margin-top: 64px; }
-.honours li { display: flex; align-items: center; gap: 8px; min-height: 32px; }
-.honours .icon { padding: 2px; background: var(--card); color: var(--blue); stroke-width: 3; }
-[data-theme="dark"] .honours .icon { color: var(--lead); }
-.honours span { margin-left: auto; color: var(--muted); text-align: right; }
+.honours li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; }
+.honours time { color: var(--lead); font-variant-numeric: tabular-nums; }
+.honours li:has(small) { grid-template-areas: "year title issuer" ". line line"; row-gap: 0; }
+.honours small { grid-area: line; color: var(--muted); font: inherit; font-weight: 400; }
+.honours span { grid-column: 3; color: var(--muted); text-align: right; }
 .rows a { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-weight: 500; }
 .rows a::after { content: ""; width: 6px; height: 6px; margin-right: 4px; border: solid currentColor; border-width: 1px 1px 0 0; rotate: 45deg; transition: translate .25s var(--out); }
 .rows a:hover::after { translate: -4px 0; }

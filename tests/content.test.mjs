@@ -94,3 +94,9 @@ test("public recognition and hackathon labels carry no internal review notes or 
     assert.equal(new Set(label).size, label.length, project.id);
   }
 });
+
+test("recognition is dated and listed newest first", () => {
+  const years = recognition.map(({ year }) => year);
+  assert.ok(years.every(Number.isInteger));
+  assert.deepEqual(years, [...years].sort((a, b) => b - a));
+});

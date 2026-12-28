@@ -95,7 +95,7 @@ function career(content) {
     ${heading("Five teams. One habit of asking why.", { name: "The journey", mark: "compass", id: "journey-title" })}
     ${brandMarquee(content)}
     <div class="split ruled recognition" id="achievements" data-reveal><h3>Recognition along the way.</h3>
-    <ul class="honours">${content.recognition.map(({ title, issuer, sample }) => `<li data-reveal>${icon("check")}<strong>${e(title)}</strong><span>${e(issuer)}${sample ? " · Placeholder" : ""}</span></li>`).join("")}</ul></div>
+    <ol class="honours">${content.recognition.map(({ year, title, issuer, line, sample }) => `<li data-reveal>${year ? `<time datetime="${year}">${year}</time>` : ""}<strong>${e(title)}</strong><span>${e(issuer)}${sample ? " · Placeholder" : ""}</span>${line ? `<small>${e(line)}</small>` : ""}</li>`).join("")}</ol></div>
   </section>`;
 }
 
